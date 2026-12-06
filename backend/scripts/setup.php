@@ -25,6 +25,10 @@ function run(string $command, string $cwd): int
     passthru($command, $code);
     chdir($previous);
 
+    if ($code !== 0) {
+        echo 'WARNING: "' . $command . '" failed with exit code ' . $code . PHP_EOL;
+    }
+
     return $code;
 }
 
@@ -163,18 +167,19 @@ $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$database}` DEFAULT CHARACTER SET ut
 echo "database `{$database}` ready" . PHP_EOL;
 
 $existing = $pdo->query("SHOW TABLES FROM `{$database}`")->fetchAll(PDO::FETCH_COLUMN);
-$hasProducts = in_array('products', $existing, true);
+$count = in_array('products', $existing, true)
+    ? (int) $pdo->query("SELECT COUNT(*) FROM `{$database}`.`products`")->fetchColumn()
+    : 0;
 $dump = $root . '/sofa_house.sql';
 
-if ($hasProducts && count($existing) > 0) {
-    $count = (int) $pdo->query("SELECT COUNT(*) FROM `{$database}`.`products`")->fetchColumn();
+if ($count > 0) {
     echo "database already holds {$count} products - keeping it" . PHP_EOL;
 } elseif (! is_file($dump)) {
     echo 'sofa_house.sql is missing - run the migrations only' . PHP_EOL;
 } else {
     echo 'importing sofa_house.sql ...' . PHP_EOL;
     $pdo->exec("USE `{$database}`");
-    $count = 0;
+    $imported = 0;
     foreach (statements(file_get_contents($dump)) as $statement) {
         // The dump is imported into the database from .env, never into another one.
         if (preg_match('/^(CREATE DATABASE|USE)\b/i', $statement)) {
@@ -187,9 +192,9 @@ if ($hasProducts && count($existing) > 0) {
             echo 'Import failed on: ' . substr($statement, 0, 200) . PHP_EOL;
             throw $exception;
         }
-        $count++;
+        $imported++;
     }
-    echo "imported {$count} statements" . PHP_EOL;
+    echo "imported {$imported} statements" . PHP_EOL;
 }
 
 step('Migrations');
