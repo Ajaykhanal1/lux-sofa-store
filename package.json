@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "setup": "php backend/scripts/setup.php",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"cd backend && php artisan serve\" \"cd frontend && npm run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

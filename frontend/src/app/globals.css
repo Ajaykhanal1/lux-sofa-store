@@ -1,0 +1,585 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Mulish:ital,wght@0,200..1000;1,200..1000&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: 'Mulish', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  --font-lux: 'Inter', Arial, Helvetica, sans-serif;
+
+  /* Central storefront palette: use these utilities instead of one-off hex values. */
+  --color-brand: #ee1e43;
+  --color-brand-dark: #c71636;
+  --color-ink: #373737;
+  --color-muted-surface: #f8f8f8;
+  --color-muted-ink: #8e8e8e;
+  --color-line: #e5e7eb;
+  --breakpoint-xs: 420px;
+  --radius-card: 5px;
+  --radius-panel: 40px;
+  --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Smooth anchor scrolling (native, respects reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html, body {
+  font-family: 'Mulish', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #373737;
+  --primary: #ee1e43;
+  --primary-dark: #c71636;
+  --primary-rgb: 238, 30, 67;
+  --primary-foreground: #ffffff;
+  --muted: #f8f8f8;
+  --muted-foreground: #8e8e8e;
+  --border: #e5e7eb;
+  --ring: #ee1e43;
+  --success: #22c55e;
+  --secondary: #b60b07;
+  --secondary-rgb: 182, 11, 7;
+  --error: #ef4444;
+  --info: #3b82f6;
+}
+
+/* Storefront palette mirrors the Lux Sofa reference site. */
+.storefront {
+  --background: #ffffff;
+  --foreground: #373737;
+  --primary: #ee1e43;
+  --primary-dark: #c71636;
+  --primary-foreground: #ffffff;
+  --muted: #f8f8f8;
+  --muted-foreground: #8e8e8e;
+  --border: #e5e7eb;
+  --ring: #ee1e43;
+  color: var(--foreground);
+}
+
+/* Brand the admin panel: remap Tailwind's indigo palette to Lux Sofa colors */
+.admin-shell {
+  --color-indigo-50: #f5f5f5;
+  --color-indigo-100: #e5e5e5;
+  --color-indigo-200: #d4d4d4;
+  --color-indigo-300: #a3a3a3;
+  --color-indigo-400: #ee1e43;
+  --color-indigo-500: #ee1e43;
+  --color-indigo-600: #ee1e43;
+  --color-indigo-700: #c71636;
+  --color-indigo-800: #373737;
+  --color-indigo-900: #000000;
+}
+
+/* Flatten all white card containers in the admin panel */
+.admin-shell [class*="bg-white"][class*="rounded-2xl"],
+.admin-shell [class*="bg-white"][class*="rounded-xl"] {
+  border-radius: 0 !important;
+}
+
+/* Admin data tables scroll instead of crushing columns on phones. */
+.admin-shell .overflow-x-auto > table { min-width: 720px; }
+
+/* Make input borders more visible across the admin panel */
+.admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.admin-shell select,
+.admin-shell textarea {
+  border-color: #94a3b8 !important;
+}
+.admin-shell input:focus:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.admin-shell select:focus,
+.admin-shell textarea:focus {
+  border-color: #000000 !important;
+}
+
+/* Override Tailwind preflight - force list styles - only for content areas */
+.rich-text-content ul,
+.tiptap-editor ul {
+  list-style-type: disc !important;
+  padding-left: 1.5em !important;
+}
+
+.rich-text-content ol,
+.tiptap-editor ol {
+  list-style-type: decimal !important;
+  padding-left: 1.5em !important;
+}
+
+li {
+  display: list-item !important;
+}
+
+/* Rich text content */
+.rich-text-content p {
+  margin-bottom: 0.75em;
+}
+
+/* Remove Quill formatting */
+[data-list] {
+  list-style-type: none !important;
+}
+
+/* TipTap editor styles */
+.tiptap-editor ul {
+  list-style-type: disc !important;
+}
+.tiptap-editor ol {
+  list-style-type: decimal !important;
+}
+.tiptap-editor li {
+  list-style-type: disc !important;
+}
+.tiptap-editor li p {
+  margin: 0;
+  display: inline;
+}
+
+/* Hide scrollbar for horizontal menus */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  width: 1px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.lux-sofa-review-track {
+  scrollbar-width: none;
+}
+.lux-sofa-review-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Lux Sofa reference primitives ===== */
+
+.sh-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 1300px;
+  margin-inline: auto;
+  padding-inline: 15px;
+}
+
+.sh-section {
+  padding-block: 60px;
+}
+
+/* Standard section rhythm used by the storefront blocks. */
+.common-box {
+  padding-block: 60px;
+}
+
+/* Landing page: one vertical cadence and one grid gap across all sections. */
+.home-landing {
+  --home-section-y: 60px;
+  --home-gap: 15px;
+}
+
+@media (max-width: 1023px) {
+  .home-landing {
+    --home-section-y: 44px;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-landing {
+    --home-section-y: 32px;
+  }
+}
+
+.home-landing > section {
+  padding-block: var(--home-section-y);
+}
+
+.home-landing > .homepage__banner {
+  --home-section-y: 24px;
+}
+
+.home-landing .home-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--home-gap);
+  margin-bottom: var(--home-gap);
+}
+
+.home-landing .home-slide,
+.home-landing .home-slide-frame {
+  flex: none;
+  width: calc((100% - var(--home-gap)) / 2);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .home-landing .home-slide,
+  .home-landing .home-slide-frame {
+    width: calc((100% - 2 * var(--home-gap)) / 3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-landing .home-slide,
+  .home-landing .home-slide-frame {
+    width: calc((100% - 3 * var(--home-gap)) / 4);
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-landing .home-slide,
+  .home-landing .home-slide-frame {
+    width: calc((100% - 4 * var(--home-gap)) / 5);
+  }
+}
+
+/* Headings: Raleway, uppercase, extrabold - the Lux Sofa display style. */
+.home-display {
+  font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+  color: #000;
+}
+
+.home-eyebrow {
+  font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--primary);
+}
+
+.home-accent {
+  font-style: italic;
+  color: var(--primary);
+}
+
+/* Section heading: Raleway 800 uppercase, 25px desktop / 18px mobile. */
+.sh-title {
+  font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 25px;
+  line-height: 30px;
+  color: #000;
+}
+
+.sh-eyebrow {
+  font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+
+/* Why-us: one rolled headline on arrival, with quiet hover response on the tiles. */
+.sh-whyus-title {
+  color: #fff;
+  font-size: 32px;
+  line-height: 38px;
+  max-width: 520px;
+}
+.sh-roll {
+  perspective: 700px;
+}
+.sh-roll-char {
+  display: inline-block;
+  white-space: pre;
+  transform-origin: 50% 100%;
+  animation: sh-char-roll 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+@keyframes sh-char-roll {
+  from { opacity: 0; transform: translateY(0.6em) rotateX(-75deg); }
+  to { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+.sh-promise {
+  transition: transform 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
+}
+.sh-promise-icon {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.35s ease;
+}
+.sh-promise:hover {
+  transform: translateY(-2px);
+  border-color: rgba(238, 30, 67, 0.65);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.sh-promise:hover .sh-promise-icon {
+  transform: translateY(-3px) rotate(-8deg);
+  color: var(--primary);
+}
+
+/* "View All" pill: fills with primary from the inside out on hover. */
+.sh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #373737;
+  border-radius: 30px;
+  padding: 11px 30px;
+  font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #373737;
+  background: transparent;
+  box-shadow: inset 0 0 0 0 #ee1e43;
+  transition: color 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+}
+.sh-pill:hover {
+  color: #fff;
+  border-color: #ee1e43;
+  box-shadow: inset 0 0 0 2em #ee1e43;
+}
+
+.sh-underline {
+  position: relative;
+  display: inline-block;
+}
+.sh-underline::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.3s ease, left 0.3s ease;
+}
+.sh-underline:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Header dropdown panel + right-hand flyout, styled like the Lux Sofa drawers. */
+.sh-dropdown {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #e2dbcf;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  z-index: 40;
+  min-width: 270px;
+  padding: 8px 0;
+}
+.sh-dropdown-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #29251f;
+  border-bottom: 1px solid #e2dbcf;
+  transition: opacity 0.2s ease;
+}
+.sh-dropdown-link:hover {
+  color: #29251f;
+  opacity: 0.6;
+}
+.sh-dropdown-link:last-child {
+  border-bottom: 0;
+}
+.sh-flyout {
+  position: absolute;
+  right: -270px;
+  top: -9px;
+  width: 270px;
+  background: #fff;
+  border: 1px solid #e2dbcf;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 8px 0;
+  z-index: 45;
+}
+
+/* Hero banner */
+.sh-banner {
+  position: relative;
+  overflow: hidden;
+  background: #f8f8f8;
+}
+
+/* Product card: zoom to 1.2 with a black scrim, actions fade in. */
+.sh-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.sh-card__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  aspect-ratio: 1 / 1;
+  background: #f8f8f8;
+}
+.sh-card__media img {
+  transition: transform 1s ease;
+}
+.sh-card:hover .sh-card__media img {
+  transform: scale(1.2);
+}
+.sh-card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.sh-card:hover .sh-card__media::after {
+  opacity: 0.5;
+}
+.sh-card__actions {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.sh-card:hover .sh-card__actions,
+.sh-card:focus-within .sh-card__actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Touch screens have no hover: keep carousel controls and card actions reachable. */
+@media (min-width: 640px) {
+  .sh-card__actions {
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+}
+
+@media (hover: none) {
+  .sh-banner button[aria-label="Previous slide"],
+  .sh-banner button[aria-label="Next slide"],
+  .sh-card__actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Round category tile */
+.sh-circle {
+  border-radius: 150px;
+  overflow: hidden;
+}
+
+/* Struck-through old price */
+.sh-strike {
+  position: relative;
+  color: #8e8e8e;
+}
+.sh-strike::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48%;
+  height: 1px;
+  background: #8e8e8e;
+}
+
+@media (max-width: 1023px) {
+  .sh-whyus-title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+@media (max-width: 639px) {
+  .sh-section {
+    padding-block: 40px;
+  }
+  .sh-title {
+    font-size: 18px;
+    line-height: 22px;
+  }
+  .sh-whyus-title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-card__media img,
+  .sh-card__media::after,
+  .sh-card__actions,
+  .sh-promise,
+  .sh-promise-icon {
+    transition: none;
+  }
+  .sh-card:hover .sh-card__media img {
+    transform: none;
+  }
+  .sh-roll-char {
+    animation: none;
+  }
+  .sh-promise:hover,
+  .sh-promise:hover .sh-promise-icon {
+    transform: none;
+  }
+}
+
+/* ===== Shared UI animations ===== */
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ui-slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ui-slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes ui-slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.ui-fade-in { animation: ui-fade-in 0.25s ease-out; }
+.ui-slide-down { animation: ui-slide-down 0.18s ease-out; }
+.ui-slide-in-left { animation: ui-slide-in-left 0.28s ease-out; }
+.ui-slide-in-right { animation: ui-slide-in-right 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-fade-in, .ui-slide-down, .ui-slide-in-left, .ui-slide-in-right { animation: none; }
+}

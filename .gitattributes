@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+*.php diff=php
+*.ts diff=ts
+*.tsx diff=ts
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+
+# shop images are binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.avif binary
+*.gif binary
+*.svg binary
+*.ico binary
+*.mp4 binary
