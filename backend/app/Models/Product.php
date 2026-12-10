@@ -25,6 +25,7 @@ class Product extends Model
         'sku',
         'status',
         'featured',
+        'new_arrival',
     ];
 
     protected $attributes = [

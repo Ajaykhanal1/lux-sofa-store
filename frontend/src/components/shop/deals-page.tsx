@@ -9,12 +9,10 @@ interface DealsPageProps {
   endpoint: string;
 }
 
-const MAX_DEALS = 24;
-
 export async function DealsPage({ title, description, endpoint }: DealsPageProps) {
   let products: Product[] = [];
   try {
-    const res = await fetch(`${getApiUrl()}${endpoint}?limit=${MAX_DEALS}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${getApiUrl()}${endpoint}`, { next: { revalidate: 60 } });
     if (res.ok) products = await res.json();
   } catch {
     products = [];

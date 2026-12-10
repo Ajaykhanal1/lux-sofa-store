@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cart-context";
 import { useAlert } from "@/components/ui/alert-modal";
 import { WishlistButton } from "@/components/ui/wishlist-button";
+import { getApiUrl } from "@/lib/env";
 import type { Product } from "@/lib/products";
 import { formatNpr } from "@/lib/utils";
 
@@ -60,6 +61,7 @@ export default function ProductDetailPage({ slug, product, shortDescriptionHtml 
   const { addItem, setIsOpen } = useCart();
   const { showAlert } = useAlert();
   const router = useRouter();
+  const [whatsappNumber, setWhatsappNumber] = useState("");
 
   const productAttributes = (product?.attributes as ProductAttribute[]) || [];
 
@@ -87,6 +89,29 @@ export default function ProductDetailPage({ slug, product, shortDescriptionHtml 
   const touchStart = useRef<number | null>(null);
   const touchEnd = useRef<number | null>(null);
   const minSwipeDistance = 50;
+
+  useEffect(() => {
+    fetch(`${getApiUrl()}/api/global-settings/payment`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((settings) => setWhatsappNumber(settings?.whatsapp_number || ""))
+      .catch(() => {});
+  }, []);
+
+  const handleWhatsAppInquiry = () => {
+    const phone = whatsappNumber.replace(/\D/g, "");
+    if (!phone) return;
+
+    const message = [
+      "Product inquiry",
+      `Product: ${product.name}`,
+      `Category: ${product.category?.name || "N/A"}`,
+      `Price: ${formatNpr(displaySalePrice ?? displayPrice)}`,
+      `Quantity: ${quantity}`,
+      `Product link: ${window.location.href}`,
+    ].join("\n");
+
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  };
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchEnd.current = null;
@@ -195,8 +220,8 @@ export default function ProductDetailPage({ slug, product, shortDescriptionHtml 
   return (
     <>
       <div className="grid md:grid-cols-2 gap-4 lg:gap-6 xl:gap-8 items-start">
-        <div className="flex flex-col md:flex-row md:items-stretch gap-3 overflow-hidden">
-          <div className="relative group flex-1 min-w-0 order-1 md:order-2">
+        <div className="flex flex-col gap-3 overflow-hidden">
+          <div className="relative group min-w-0">
             <div
               className="relative aspect-square bg-neutral-50 overflow-hidden border border-neutral-200 max-h-[70vh] md:max-h-none"
               onTouchStart={onTouchStart}
@@ -247,9 +272,9 @@ export default function ProductDetailPage({ slug, product, shortDescriptionHtml 
           </div>
 
           {galleryImages.length > 1 && (
-            <div className="relative flex-shrink-0 min-w-0 order-2 md:order-1 w-full md:w-auto">
+            <div className="relative min-w-0 w-full">
               <div
-                className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-full scrollbar-hide min-w-0 max-w-full"
+                className="flex gap-2 overflow-x-auto scrollbar-hide min-w-0 max-w-full"
               >
                 {galleryImages.map((img: string, index: number) => (
                   <GalleryThumb
@@ -412,7 +437,7 @@ export default function ProductDetailPage({ slug, product, shortDescriptionHtml 
               className={`min-h-[44px] h-14 rounded-none border font-medium tracking-wide transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base px-3 sm:px-5 ${
                 addedToCart
                   ? "border-[var(--primary)] bg-[var(--primary)] text-white"
-                  : "border-[var(--primary)] bg-white text-[var(--primary)] hover:bg-[#fff3f5]"
+                  : "border-[var(--primary)] bg-white text-[var(--primary)] hover:bg-[var(--primary-light)]"
               }`}
             >
               {displayStock === 0 ? "Out of Stock" : addedToCart ? "Added to Cart" : "Add to Cart"}
@@ -425,8 +450,22 @@ export default function ProductDetailPage({ slug, product, shortDescriptionHtml 
               {displayStock === 0 ? "Out of Stock" : "Buy Now"}
             </button>
           </div>
-          
-          <WishlistButton productId={product.id} size="lg" showLabel={true} />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+            <button
+              type="button"
+              onClick={handleWhatsAppInquiry}
+              disabled={!whatsappNumber}
+              title={!whatsappNumber ? "Configure the WhatsApp number in Admin → Payment Methods" : undefined}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#25D366] bg-[#25D366] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#1ebe5d] disabled:cursor-not-allowed"
+            >
+              <svg aria-hidden="true" viewBox="0 0 32 32" className="h-6 w-6 shrink-0">
+                <path fill="#fff" d="M16 2.5A13.4 13.4 0 0 0 4.5 22.8L2.7 29.5l6.9-1.8A13.4 13.4 0 1 0 16 2.5Z" />
+                <path fill="#25D366" d="M22.1 19.1c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.8-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.3-.4.4-.6.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.8 5.1.8.3 1.4.5 1.8.6.8.2 1.5.2 2 .1.6-.1 2-.8 2.3-1.6.3-.8.3-1.4.2-1.6-.1-.2-.3-.3-.6-.5Z" />
+              </svg>
+              Order via WhatsApp
+            </button>
+            <WishlistButton productId={product.id} size="lg" showLabel={true} />
+          </div>
           </div>
         </div>
 

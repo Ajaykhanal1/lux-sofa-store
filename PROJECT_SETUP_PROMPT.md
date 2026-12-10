@@ -15,7 +15,7 @@ tests and a clean git history — without redesigning anything.
 
 - Repo: `https://github.com/Ajaykhanal1/lux-sofa-store` (branch `main`)
 - Stack: Laravel 13 API (`backend/`), Next.js 15 storefront + admin (`frontend/`), MySQL 8
-- The repository already contains the shop data (`sofa_house.sql`) and every shop image
+- The repository already contains the shop data (`lux_sofa.sql`) and every shop image
   (`backend/storage/app/public/uploads`). Your job is to make them **run**, not to re-create them.
 
 ## STEP 0 — Requirements check
@@ -51,7 +51,7 @@ Edit `backend/.env`:
 | --- | --- |
 | `APP_URL` | the host+port the API will run on, e.g. `http://localhost:8000` |
 | `DB_HOST` / `DB_PORT` | your MySQL (default `127.0.0.1:3306`) |
-| `DB_DATABASE` | `sofa_house` |
+| `DB_DATABASE` | `lux_sofa` |
 | `DB_USERNAME` / `DB_PASSWORD` | your MySQL login (empty password is fine) |
 | `CORS_ALLOWED_ORIGINS` | the storefront origin, e.g. `http://localhost:3000` |
 
@@ -71,7 +71,7 @@ php backend/scripts/setup.php
 ```
 
 It runs, in order: `composer install` → create `backend/.env` from the example if missing
-→ `key:generate` → create the MySQL database → import `sofa_house.sql` → `migrate --force`
+→ `key:generate` → create the MySQL database → import `lux_sofa.sql` → `migrate --force`
 → `php artisan storage:link` (links `backend/public/storage` to
 `backend/storage/app/public`, which is where the images live) → `npm install` in the root
 and in `frontend/`.
@@ -114,14 +114,14 @@ must reach the API: `<API>/_next/image?url=...` returns 200).
 
 ```bash
 cd backend && php artisan test      # needs pdo_sqlite; without it use a MySQL test db:
-DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=sofa_house_test \
+DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=lux_sofa_test \
 DB_USERNAME=root DB_PASSWORD= php artisan test
 cd ../frontend && npx tsc --noEmit && npm run build
 ```
 
 ## STEP 7 — Keep the repo in sync
 
-- Shop data lives in `sofa_house.sql`. After changing data in the admin panel, refresh it
+- Shop data lives in `lux_sofa.sql`. After changing data in the admin panel, refresh it
   and commit it: `php backend/scripts/export-db.php` (needs the MySQL client tools).
   Runtime tables (sessions, cache, jobs, login tokens) are exported without rows.
 - Never commit `backend/.env` or `frontend/.env.local`; the `.env.example` files are

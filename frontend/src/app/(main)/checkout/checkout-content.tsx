@@ -41,11 +41,12 @@ interface BankSettings {
   accountHolder: string;
   accountNumber: string;
   whatsappNumber: string;
+  qrImage: string;
 }
 
 const API_URL = getApiUrl();
 const fieldClass =
-  "h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-neutral-900/5";
+  "h-12 w-full rounded-xl border-2 border-neutral-400 bg-white px-4 text-base text-neutral-900 placeholder:text-neutral-500 focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-neutral-900/10";
 const sectionClass = "rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6";
 
 interface OrderItem {
@@ -81,7 +82,7 @@ function TextField({
 }: TextFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-neutral-600">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label}
       </label>
       <input
@@ -134,6 +135,7 @@ function CheckoutContent() {
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("inside_kathmandu");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bank_transfer");
   const [bankSettings, setBankSettings] = useState<BankSettings | null>(null);
+  const [showQrModal, setShowQrModal] = useState(false);
 
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<{ code: string; discount: number } | null>(null);
@@ -150,6 +152,20 @@ function CheckoutContent() {
   const whatsappDigits = bankSettings?.whatsappNumber.replace(/\D/g, "") || "";
   const whatsappHref = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
 
+  useEffect(() => {
+    if (!showQrModal) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowQrModal(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showQrModal]);
+
   const updateBilling = (field: keyof Address, value: string) =>
     setBillingData((current) => ({ ...current, [field]: value }));
   const updateShipping = (field: keyof Address, value: string) =>
@@ -165,6 +181,7 @@ function CheckoutContent() {
           accountHolder: data.bank_account_holder || "",
           accountNumber: data.bank_account_number || "",
           whatsappNumber: data.whatsapp_number || "",
+          qrImage: data.bank_qr_image || "",
         });
       })
       .catch(() => {});
@@ -442,6 +459,7 @@ function CheckoutContent() {
   }
 
   return (
+    <>
     <main className="flex-1">
       <Container>
         <div className="py-8 sm:py-12">
@@ -602,31 +620,47 @@ function CheckoutContent() {
                             )}>
                               {selected && <span className="h-2 w-2 rounded-full bg-[var(--primary)]" />}
                             </span>
-                            <span className="min-w-0">
-                              <span className="block text-sm font-medium">{method.label}</span>
+                            {selected && method.value === "bank_transfer" && bankSettings?.qrImage && (
+                              <span className="mt-0.5 flex shrink-0 flex-col items-center gap-2">
+                                <img
+                                  src={bankSettings.qrImage}
+                                  alt="Bank transfer QR code"
+                                  className="h-20 w-20 rounded-lg border border-neutral-200 bg-white object-contain p-1"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowQrModal(true)}
+                                  className="text-xs font-medium text-neutral-700 underline underline-offset-2 hover:text-black"
+                                >
+                                  View QR
+                                </button>
+                              </span>
+                            )}
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs font-medium">{method.label}</span>
                               <span className="block text-xs text-neutral-500">{method.desc}</span>
                               {selected && method.value === "bank_transfer" && (
                                 <span className="mt-3 block border-t border-neutral-200 pt-3">
                                   {bankSettings?.bankName && bankSettings.accountHolder && bankSettings.accountNumber ? (
-                                    <span className="grid gap-1 text-xs text-neutral-600 sm:grid-cols-3">
+                                    <span className="grid gap-1 text-[10px] text-neutral-600 sm:grid-cols-3">
                                       <span><span className="font-medium text-neutral-900">Bank:</span> {bankSettings.bankName}</span>
                                       <span><span className="font-medium text-neutral-900">Account holder:</span> {bankSettings.accountHolder}</span>
                                       <span><span className="font-medium text-neutral-900">Account number:</span> {bankSettings.accountNumber}</span>
                                     </span>
                                   ) : (
-                                    <span className="block text-xs text-neutral-500">
+                                    <span className="block text-[10px] text-neutral-500">
                                       Bank details have not been configured yet. Please contact support before transferring.
                                     </span>
                                   )}
                                   <span className="mt-4 block">
                                     {whatsappHref ? (
-                                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-neutral-900 underline underline-offset-2">
+                                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-neutral-900 underline underline-offset-2">
                                         Send Payment Screenshot on WhatsApp
                                       </a>
                                     ) : (
-                                      <span className="block text-sm font-medium">Send Payment Screenshot on WhatsApp</span>
+                                      <span className="block text-xs font-medium">Send Payment Screenshot on WhatsApp</span>
                                     )}
-                                    <span className="mt-1 block text-xs text-neutral-500">
+                                    <span className="mt-1 block text-[10px] text-neutral-500">
                                       After completing your bank transfer, please send your payment screenshot through WhatsApp for payment verification.
                                     </span>
                                   </span>
@@ -713,7 +747,7 @@ function CheckoutContent() {
                             }
                           }}
                           placeholder="Promo code"
-                          className="h-12 min-w-0 flex-1 rounded-xl border border-neutral-200 px-4 text-sm uppercase placeholder:normal-case placeholder:text-neutral-400 focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+                          className="h-12 min-w-0 flex-1 rounded-xl border-2 border-neutral-400 px-4 text-base uppercase text-neutral-900 placeholder:normal-case placeholder:text-neutral-500 focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
                         />
                         <button
                           type="button"
@@ -745,5 +779,34 @@ function CheckoutContent() {
         </div>
       </Container>
     </main>
+    {showQrModal && bankSettings?.qrImage && (
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+        onClick={() => setShowQrModal(false)}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bank transfer QR code"
+          className="relative rounded-xl bg-white p-4 shadow-xl"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={() => setShowQrModal(false)}
+            aria-label="Close QR code"
+            className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl text-neutral-800 shadow"
+          >
+            &times;
+          </button>
+          <img
+            src={bankSettings.qrImage}
+            alt="Bank transfer QR code"
+            className="max-h-[80vh] max-w-[90vw] object-contain"
+          />
+        </div>
+      </div>
+    )}
+    </>
   );
 }

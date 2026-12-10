@@ -14,11 +14,11 @@ export function ProductCarousel({
   description,
   href,
   linkLabel = "View All Products",
-  variant = "slider",
   tone = "light",
   image,
   imageAspect = "aspect-[21/7]",
   id,
+  arrows = false,
 }: {
   products: Product[];
   title: string;
@@ -26,11 +26,11 @@ export function ProductCarousel({
   description?: string;
   href?: string;
   linkLabel?: string;
-  variant?: "slider" | "grid";
   tone?: "light" | "dim";
   image?: string;
   imageAspect?: string;
   id?: string;
+  arrows?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -65,7 +65,7 @@ export function ProductCarousel({
       track.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [products.length, variant]);
+  }, [products.length]);
 
   const band = tone === "dim" ? "bg-muted-surface" : "bg-white";
 
@@ -79,15 +79,41 @@ export function ProductCarousel({
               {title}
             </h2>
             {description ? (
-              <p className="mt-2 max-w-[620px] text-[14px] leading-6 text-muted-ink">{description}</p>
+              <p className="mt-0 max-w-[620px] text-[14px] leading-6 text-muted-ink">{description}</p>
             ) : null}
           </div>
 
-          {href ? (
-            <Link href={href} className="sh-pill">
-              {linkLabel}
-            </Link>
-          ) : null}
+          <div className="flex shrink-0 items-center gap-3">
+            {href ? (
+              <Link href={href} className="sh-pill">
+                {linkLabel}
+              </Link>
+            ) : null}
+            {arrows && !empty ? (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  aria-label={`Previous ${title} products`}
+                  aria-controls={trackId}
+                  onClick={() => scroll(-1)}
+                  disabled={!canPrev}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Next ${title} products`}
+                  aria-controls={trackId}
+                  onClick={() => scroll(1)}
+                  disabled={!canNext}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-800 transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden />
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
 
         {image ? (
@@ -100,12 +126,6 @@ export function ProductCarousel({
           <p className="border border-dashed border-[#dfdfdf] px-5 py-10 text-center text-[14px] text-muted-ink">
             This collection is being prepared. Please check back soon.
           </p>
-        ) : variant === "grid" ? (
-          <div className="grid grid-cols-2 gap-[var(--home-gap)] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {products.map((product) => (
-              <HomeProductCard key={product.id} product={product} />
-            ))}
-          </div>
         ) : (
           <div className="relative">
             <div
@@ -126,33 +146,6 @@ export function ProductCarousel({
               ))}
             </div>
 
-            {/* Arrows sit on the image band (card media is square, so the overlay is a square too). */}
-            <div className="home-slide-frame pointer-events-none absolute left-0 top-0 aspect-square">
-              {canPrev ? (
-                <button
-                  type="button"
-                  aria-label={`Previous ${title} products`}
-                  aria-controls={trackId}
-                  onClick={() => scroll(-1)}
-                  className="pointer-events-auto absolute left-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--primary)] text-white transition-colors hover:bg-[var(--primary-dark)]"
-                >
-                  <ChevronLeft className="h-5 w-5" aria-hidden />
-                </button>
-              ) : null}
-            </div>
-            <div className="home-slide-frame pointer-events-none absolute right-0 top-0 aspect-square">
-              {canNext ? (
-                <button
-                  type="button"
-                  aria-label={`Next ${title} products`}
-                  aria-controls={trackId}
-                  onClick={() => scroll(1)}
-                  className="pointer-events-auto absolute right-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--primary)] text-white transition-colors hover:bg-[var(--primary-dark)]"
-                >
-                  <ChevronRight className="h-5 w-5" aria-hidden />
-                </button>
-              ) : null}
-            </div>
           </div>
         )}
       </div>

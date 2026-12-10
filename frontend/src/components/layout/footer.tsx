@@ -1,7 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { getApiUrl } from "@/lib/env";
 
 const SOCIALS = [
   {
@@ -33,25 +32,6 @@ const SOCIALS = [
 
 const FOOTER_COLUMNS = [
   {
-    heading: "Help",
-    links: [
-      { label: "Contact Us", href: "/contact" },
-      { label: "Shipping Policy", href: "/shipping-policy" },
-      { label: "Return Policy", href: "/return-policy" },
-      { label: "FAQs", href: "/contact" },
-    ],
-  },
-  {
-    heading: "Explore",
-    links: [
-      { label: "Shop", href: "/shop" },
-      { label: "Categories", href: "/categories" },
-      { label: "Flash Sale", href: "/flash-sale" },
-      { label: "Ideas & Inspiration", href: "/blog" },
-      { label: "About Us", href: "/about" },
-    ],
-  },
-  {
     heading: "Account",
     links: [
       { label: "Login / Register", href: "/login" },
@@ -63,9 +43,9 @@ const FOOTER_COLUMNS = [
   {
     heading: "More from Lux Sofa",
     links: [
-      { label: "Custom Orders", href: "/contact" },
-      { label: "Interior Help", href: "/contact" },
-      { label: "Reviews", href: "/about" },
+      { label: "Custom Orders", href: "/about#custom-furniture" },
+      { label: "Interior Help", href: "/contact#enquiry" },
+      { label: "Reviews", href: "/reviews" },
       { label: "Journal", href: "/blog" },
     ],
   },
@@ -79,7 +59,23 @@ const POLICY_LINKS = [
   { label: "Shop", href: "/shop" },
 ];
 
-export function Footer() {
+async function getAdminPages(): Promise<{ title: string; slug: string }[]> {
+  try {
+    const res = await fetch(`${getApiUrl()}/api/pages`, { next: { revalidate: 300 } });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch {
+    return [];
+  }
+}
+
+export async function Footer() {
+  const pages = await getAdminPages();
+  const columns = [
+    { heading: "Help", links: pages.map((p) => ({ label: p.title, href: `/${p.slug}` })) },
+    ...FOOTER_COLUMNS,
+  ];
+
   return (
     <footer className="relative overflow-hidden bg-[#29251f] text-white">
       <div className="h-[3px] bg-[var(--primary)]" />
@@ -93,7 +89,7 @@ export function Footer() {
               className="home-display block text-[20px] leading-[1.05] md:text-[24px]"
               style={{ color: "#ffffff" }}
             >
-              LUX SOFA <span style={{ color: "#d8b88e" }}>&amp;</span> FURNITURE
+              LUX SOFA <span style={{ color: "var(--secondary-on-dark)" }}>&amp;</span> FURNITURE
             </Link>
             <p className="mt-3 max-w-[380px] text-[13px] leading-6 text-white/60">
               Lux Sofa &amp; Furniture specializes in premium luxury sofas and furniture,
@@ -103,41 +99,41 @@ export function Footer() {
 
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               <li className="flex gap-2">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-on-dark)]" aria-hidden />
                 <div>
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-white/45">
                     Call us
                   </span>
                   <a
                     href="tel:+9779851095923"
-                    className="mt-0.5 block text-[13px] text-white transition-colors hover:text-[var(--primary)]"
+                    className="mt-0.5 block text-[13px] text-white transition-colors hover:text-[var(--primary-on-dark)]"
                   >
                     9851095923
                   </a>
                   <a
                     href="tel:+9779802095923"
-                    className="block text-[13px] text-white transition-colors hover:text-[var(--primary)]"
+                    className="block text-[13px] text-white transition-colors hover:text-[var(--primary-on-dark)]"
                   >
                     9802095923
                   </a>
                 </div>
               </li>
               <li className="flex gap-2">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-on-dark)]" aria-hidden />
                 <div>
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-white/45">
                     Email us
                   </span>
                   <a
                     href="mailto:luxsofaandfurniture@gmail.com"
-                    className="mt-0.5 block break-all text-[13px] text-white transition-colors hover:text-[var(--primary)]"
+                    className="mt-0.5 block break-all text-[13px] text-white transition-colors hover:text-[var(--primary-on-dark)]"
                   >
                     luxsofaandfurniture@gmail.com
                   </a>
                 </div>
               </li>
               <li className="flex gap-2 sm:col-span-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary-on-dark)]" aria-hidden />
                 <div>
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-white/45">
                     Visit the showroom
@@ -177,8 +173,8 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FOOTER_COLUMNS.map((column) => (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {columns.map((column) => (
               <div key={column.heading}>
                 <h3 className="sh-eyebrow text-white">{column.heading}</h3>
                 <ul className="mt-3 space-y-2">
@@ -186,7 +182,7 @@ export function Footer() {
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="text-[13px] text-white/65 transition-colors hover:text-[var(--primary)]"
+                        className="text-[13px] text-white/65 transition-colors hover:text-[var(--primary-on-dark)]"
                       >
                         {link.label}
                       </Link>
@@ -208,7 +204,7 @@ export function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-[11px] text-white/65 transition-colors hover:text-[var(--primary)]"
+                    className="text-[11px] text-white/65 transition-colors hover:text-[var(--primary-on-dark)]"
                   >
                     {link.label}
                   </Link>

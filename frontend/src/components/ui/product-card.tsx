@@ -69,13 +69,13 @@ export const ProductCard = memo(function ProductCard({ product, priority = false
         </Link>
 
         <div className="sh-card__actions">
-          <Link href={productHref} aria-label={`View ${product.name}`} className="relative z-[2] flex h-11 w-11 items-center justify-center text-3xl text-white transition-colors duration-500 hover:text-[var(--primary)]">
-            <Eye className="h-7 w-7" />
+          <Link href={productHref} aria-label={`View ${product.name}`} className="relative z-[2] flex h-9 w-9 items-center justify-center rounded-full bg-transparent text-white transition-colors duration-300 hover:text-[var(--primary)]">
+            <Eye className="h-5 w-5" />
           </Link>
           <WishlistButton
             productId={product.id}
             size="sm"
-            className="relative z-[2] border-transparent! bg-transparent! text-white hover:bg-transparent! hover:text-[var(--primary)]"
+            className="relative z-[2] !h-9 !w-9 !rounded-full !border-transparent !bg-transparent !text-white hover:!bg-transparent hover:!text-[var(--primary)]"
           />
           <button
             type="button"
@@ -83,25 +83,25 @@ export const ProductCard = memo(function ProductCard({ product, priority = false
             disabled={stock <= 0}
             aria-label={`Add ${product.name} to cart`}
             title="Add to cart"
-            className="relative z-[2] flex h-11 w-11 items-center justify-center text-2xl text-white transition-colors duration-500 hover:text-[var(--primary)] disabled:opacity-40"
+            className="relative z-[2] flex h-9 w-9 items-center justify-center rounded-full bg-transparent text-white transition-colors duration-300 hover:text-[var(--primary)] disabled:opacity-40"
           >
-            <ShoppingBag className="h-6 w-6" />
+            <ShoppingBag className="h-5 w-5" />
           </button>
         </div>
       </div>
 
       <div className="py-2">
-        <h3 className="mb-2">
+        <h3 className="mb-2 min-w-0">
           <Link
             href={productHref}
-            className="text-lg font-bold leading-6 text-black transition-colors hover:text-[var(--primary)]"
+            className="line-clamp-2 text-[14px] font-bold leading-5 text-black transition-colors hover:text-[var(--primary)]"
           >
             {product.name}
           </Link>
         </h3>
-        <div className="product-price flex flex-wrap items-baseline">
-          <span className="text-black">{formatNpr(Math.round(price))}</span>
-          {hasSale ? <span className="sh-strike ml-1">{formatNpr(Math.round(regular))}</span> : null}
+        <div className="product-price flex min-h-5 flex-wrap items-baseline gap-x-2 gap-y-1 text-[14px] leading-5">
+          <span className="whitespace-nowrap font-semibold text-black">{formatNpr(Math.round(price))}</span>
+          {hasSale ? <span className="sh-strike whitespace-nowrap text-[12px] leading-4">{formatNpr(Math.round(regular))}</span> : null}
         </div>
       </div>
     </article>

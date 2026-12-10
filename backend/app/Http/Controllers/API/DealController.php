@@ -42,14 +42,14 @@ abstract class DealController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
-            'product_ids' => 'required|array',
+        $data = $request->validate([
+            'product_ids' => 'present|array',
             'product_ids.*' => 'exists:products,id',
         ]);
 
         $this->model::query()->delete();
 
-        foreach ($request->product_ids as $index => $productId) {
+        foreach ($data['product_ids'] as $index => $productId) {
             $this->model::create([
                 'product_id' => $productId,
                 'sort_order' => $index,
@@ -58,7 +58,7 @@ abstract class DealController extends Controller
 
         return response()->json([
             'message' => $this->label . ' updated successfully',
-            'count' => count($request->product_ids),
+            'count' => count($data['product_ids']),
         ]);
     }
 
@@ -66,11 +66,13 @@ abstract class DealController extends Controller
     {
         $limit = (int) $request->query('limit', 0);
 
+        $productIds = Product::where('status', 'active')->select('id');
         $deals = $this->model::with(['product' => function ($q) {
                 $q->withAvg('approvedReviews as average_rating', 'rating')
                   ->withCount('approvedReviews as reviews_count')
                   ->with(['category']);
             }])
+            ->whereIn('product_id', $productIds)
             ->orderBy('sort_order')
             ->when($limit > 0, fn ($q) => $q->limit($limit))
             ->get();

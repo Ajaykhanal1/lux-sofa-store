@@ -101,7 +101,7 @@ export default async function PublicPage({
           />
         )}
         <div className="relative mx-auto max-w-5xl px-4 text-center">
-          <p className="text-[11px] tracking-[0.28em] uppercase text-[#d9c08a]">Lux Sofa &amp; Furniture</p>
+          <p className="text-[11px] tracking-[0.28em] uppercase text-[var(--primary-light)]">Lux Sofa &amp; Furniture</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white md:text-[42px]">
             {heading}
           </h1>
@@ -111,14 +111,14 @@ export default async function PublicPage({
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-8">
         <nav aria-label="Breadcrumb" className="text-xs text-[#77766e]">
           <ol className="flex flex-wrap items-center gap-2">
-            <li><Link href="/" className="hover:text-[#6f5b2e]">Home</Link></li>
+            <li><Link href="/" className="hover:text-[var(--primary)]">Home</Link></li>
             <li aria-hidden="true">/</li>
             <li className="text-[#1b1b19]">{page.title}</li>
           </ol>
         </nav>
 
         <div className="mt-8 border-b border-[#ded9cd] pb-6">
-          <p className="text-[11px] tracking-[0.2em] uppercase text-[#8a7a55]">Customer information</p>
+          <p className="text-[11px] tracking-[0.2em] uppercase text-[var(--secondary)]">Customer information</p>
           {page.updated_at && (
             <p className="mt-2 text-xs text-[#77766e]">Last updated {articleDate(page.updated_at)}</p>
           )}
@@ -134,7 +134,7 @@ export default async function PublicPage({
                     <li key={item.id} className="pl-4">
                       <a
                         href={`#${item.id}`}
-                        className="block text-[13px] leading-6 text-[#57574f] hover:text-[#6f5b2e]"
+                        className="block text-[13px] leading-6 text-[#57574f] hover:text-[var(--primary)]"
                       >
                         {item.label}
                       </a>
@@ -153,7 +153,7 @@ export default async function PublicPage({
               .policy-content.policy-content li { font-size: 15px; line-height: 1.85; color: #57574f; }
               .policy-content.policy-content h2 { font-size: 21px; line-height: 1.4; margin-top: 36px; margin-bottom: 14px; font-weight: 600; color: #1b1b19; scroll-margin-top: 24px; }
               .policy-content.policy-content h3 { font-size: 17px; margin-top: 28px; margin-bottom: 12px; font-weight: 600; color: #1b1b19; }
-              .policy-content.policy-content a { color: #6f5b2e; text-decoration: underline; text-underline-offset: 3px; }
+              .policy-content.policy-content a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
               .policy-content.policy-content ul { margin: 0 0 20px; }
             ` }} />
           </article>
@@ -162,10 +162,10 @@ export default async function PublicPage({
         <div className="mt-16 border-t border-[#ded9cd] pt-8 text-sm text-[#57574f]">
           <p className="font-medium text-[#1b1b19]">Still need help?</p>
           <p className="mt-2">
-            Call <a className="text-[#6f5b2e] underline" href="tel:+9779851095923">9851095923</a> or{" "}
-            <a className="text-[#6f5b2e] underline" href="tel:+9779802095923">9802095923</a>, email{" "}
-            <a className="text-[#6f5b2e] underline" href="mailto:luxsofaandfurniture@gmail.com">luxsofaandfurniture@gmail.com</a>,
-            or use our <Link className="text-[#6f5b2e] underline" href="/contact">contact form</Link>.
+            Call <a className="text-[var(--primary)] underline" href="tel:+9779851095923">9851095923</a> or{" "}
+            <a className="text-[var(--primary)] underline" href="tel:+9779802095923">9802095923</a>, email{" "}
+            <a className="text-[var(--primary)] underline" href="mailto:luxsofaandfurniture@gmail.com">luxsofaandfurniture@gmail.com</a>,
+            or use our <Link className="text-[var(--primary)] underline" href="/contact">contact form</Link>.
           </p>
         </div>
       </div>

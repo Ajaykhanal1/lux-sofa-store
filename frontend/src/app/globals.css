@@ -7,13 +7,32 @@
   --font-display: 'Raleway', ui-sans-serif, system-ui, sans-serif;
   --font-lux: 'Inter', Arial, Helvetica, sans-serif;
 
-  /* Central storefront palette: use these utilities instead of one-off hex values. */
-  --color-brand: #ee1e43;
-  --color-brand-dark: #c71636;
-  --color-ink: #373737;
-  --color-muted-surface: #f8f8f8;
-  --color-muted-ink: #8e8e8e;
-  --color-line: #e5e7eb;
+  /* Brand and surface tokens shared by storefront and admin UI. */
+  --color-brand: var(--primary);
+  --color-brand-dark: var(--primary-dark);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-on-dark: var(--primary-on-dark);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-light: var(--secondary-light);
+  --color-secondary-dark: var(--secondary-dark);
+  --color-secondary-on-dark: var(--secondary-on-dark);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-ink: var(--text-primary);
+  --color-muted-surface: var(--surface-muted);
+  --color-muted-ink: var(--text-secondary);
+  --color-line: var(--border);
   --breakpoint-xs: 420px;
   --radius-card: 5px;
   --radius-panel: 40px;
@@ -29,52 +48,64 @@
 
 html, body {
   font-family: 'Mulish', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-primary);
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #373737;
-  --primary: #ee1e43;
-  --primary-dark: #c71636;
-  --primary-rgb: 238, 30, 67;
+  --primary: #73088a;
+  --primary-hover: #5d076f;
+  --primary-light: #f5eafa;
+  --primary-dark: #4d0560;
+  --primary-on-dark: #e8c5ef;
+  --primary-rgb: 115, 8, 138;
   --primary-foreground: #ffffff;
-  --muted: #f8f8f8;
-  --muted-foreground: #8e8e8e;
+  --secondary: #6f0102;
+  --secondary-hover: #560102;
+  --secondary-light: #f8e9e9;
+  --secondary-dark: #4a0001;
+  --secondary-on-dark: #e7afb0;
+  --secondary-rgb: 111, 1, 2;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f8f8f8;
+  --foreground: #29251f;
+  --text-primary: #29251f;
+  --text-secondary: #5f5a54;
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-secondary);
   --border: #e5e7eb;
-  --ring: #ee1e43;
+  --ring: var(--primary);
   --success: #22c55e;
-  --secondary: #b60b07;
-  --secondary-rgb: 182, 11, 7;
+  --warning: #f59e0b;
   --error: #ef4444;
   --info: #3b82f6;
+  --page-max: 1300px;
+  --page-gutter: 16px;
+  --section-space: 60px;
+  --section-gap: 16px;
 }
 
-/* Storefront palette mirrors the Lux Sofa reference site. */
+/* Storefront inherits the shared brand and neutral tokens. */
 .storefront {
-  --background: #ffffff;
-  --foreground: #373737;
-  --primary: #ee1e43;
-  --primary-dark: #c71636;
-  --primary-foreground: #ffffff;
-  --muted: #f8f8f8;
-  --muted-foreground: #8e8e8e;
-  --border: #e5e7eb;
-  --ring: #ee1e43;
   color: var(--foreground);
+  -webkit-font-smoothing: auto;
 }
 
 /* Brand the admin panel: remap Tailwind's indigo palette to Lux Sofa colors */
-.admin-shell {
-  --color-indigo-50: #f5f5f5;
-  --color-indigo-100: #e5e5e5;
-  --color-indigo-200: #d4d4d4;
-  --color-indigo-300: #a3a3a3;
-  --color-indigo-400: #ee1e43;
-  --color-indigo-500: #ee1e43;
-  --color-indigo-600: #ee1e43;
-  --color-indigo-700: #c71636;
-  --color-indigo-800: #373737;
-  --color-indigo-900: #000000;
+.admin-shell,
+.admin-theme {
+  --color-indigo-50: var(--primary-light);
+  --color-indigo-100: #ead8ef;
+  --color-indigo-200: #d6b1df;
+  --color-indigo-300: #bd89ce;
+  --color-indigo-400: #a362b7;
+  --color-indigo-500: #8c3ba1;
+  --color-indigo-600: var(--primary);
+  --color-indigo-700: var(--primary-hover);
+  --color-indigo-800: var(--primary-dark);
+  --color-indigo-900: #340440;
 }
 
 /* Flatten all white card containers in the admin panel */
@@ -90,12 +121,13 @@ html, body {
 .admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 .admin-shell select,
 .admin-shell textarea {
-  border-color: #94a3b8 !important;
+  border-color: var(--border) !important;
 }
 .admin-shell input:focus:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 .admin-shell select:focus,
 .admin-shell textarea:focus {
-  border-color: #000000 !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.15);
 }
 
 /* Override Tailwind preflight - force list styles - only for content areas */
@@ -176,40 +208,52 @@ li {
 .sh-container {
   width: 100%;
   min-width: 0;
-  max-width: 1300px;
+  max-width: var(--page-max);
   margin-inline: auto;
-  padding-inline: 15px;
+  padding-inline: var(--page-gutter);
 }
 
 .sh-section {
-  padding-block: 60px;
+  padding-block: var(--section-space);
 }
 
 /* Standard section rhythm used by the storefront blocks. */
 .common-box {
-  padding-block: 60px;
+  padding-block: var(--section-space);
 }
 
 /* Landing page: one vertical cadence and one grid gap across all sections. */
 .home-landing {
-  --home-section-y: 60px;
-  --home-gap: 15px;
+  --home-section-y: 32px;
+  --home-gap: var(--section-gap);
 }
 
 @media (max-width: 1023px) {
+  :root {
+    --section-space: 44px;
+  }
+
   .home-landing {
-    --home-section-y: 44px;
+    --home-section-y: 24px;
   }
 }
 
 @media (max-width: 639px) {
+  :root {
+    --section-space: 32px;
+  }
+
   .home-landing {
-    --home-section-y: 32px;
+    --home-section-y: 18px;
   }
 }
 
 .home-landing > section {
   padding-block: var(--home-section-y);
+}
+
+.home-landing > .home-categories {
+  padding-bottom: calc(var(--home-section-y) / 2);
 }
 
 .home-landing > .homepage__banner {
@@ -219,7 +263,7 @@ li {
 .home-landing .home-section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--home-gap);
   margin-bottom: var(--home-gap);
@@ -288,6 +332,11 @@ li {
   color: #000;
 }
 
+.home-landing .home-section-head .sh-title {
+  font-size: 22px;
+  line-height: 28px;
+}
+
 .sh-eyebrow {
   font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
   font-size: 11px;
@@ -325,12 +374,12 @@ li {
 }
 .sh-promise:hover {
   transform: translateY(-2px);
-  border-color: rgba(238, 30, 67, 0.65);
+  border-color: rgba(var(--primary-rgb), 0.65);
   background-color: rgba(255, 255, 255, 0.08);
 }
 .sh-promise:hover .sh-promise-icon {
   transform: translateY(-3px) rotate(-8deg);
-  color: var(--primary);
+  color: var(--primary-on-dark);
 }
 
 /* "View All" pill: fills with primary from the inside out on hover. */
@@ -338,22 +387,22 @@ li {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #373737;
+  border: 1px solid var(--text-primary);
   border-radius: 30px;
   padding: 11px 30px;
   font-family: 'Raleway', ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #373737;
+  color: var(--text-primary);
   background: transparent;
-  box-shadow: inset 0 0 0 0 #ee1e43;
+  box-shadow: inset 0 0 0 0 var(--primary);
   transition: color 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
 }
 .sh-pill:hover {
   color: #fff;
-  border-color: #ee1e43;
-  box-shadow: inset 0 0 0 2em #ee1e43;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2em var(--primary);
 }
 
 .sh-underline {
@@ -378,8 +427,8 @@ li {
 /* Header dropdown panel + right-hand flyout, styled like the Lux Sofa drawers. */
 .sh-dropdown {
   position: absolute;
-  background: #fff;
-  border: 1px solid #e2dbcf;
+  background: var(--surface);
+  border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   z-index: 40;
   min-width: 270px;
@@ -396,12 +445,12 @@ li {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #29251f;
-  border-bottom: 1px solid #e2dbcf;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
   transition: opacity 0.2s ease;
 }
 .sh-dropdown-link:hover {
-  color: #29251f;
+  color: var(--text-primary);
   opacity: 0.6;
 }
 .sh-dropdown-link:last-child {
@@ -412,8 +461,8 @@ li {
   right: -270px;
   top: -9px;
   width: 270px;
-  background: #fff;
-  border: 1px solid #e2dbcf;
+  background: var(--surface);
+  border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   padding: 8px 0;
   z-index: 45;
@@ -423,7 +472,7 @@ li {
 .sh-banner {
   position: relative;
   overflow: hidden;
-  background: #f8f8f8;
+  background: var(--surface-muted);
 }
 
 /* Product card: zoom to 1.2 with a black scrim, actions fade in. */
@@ -439,7 +488,7 @@ li {
   overflow: hidden;
   border-radius: 5px;
   aspect-ratio: 1 / 1;
-  background: #f8f8f8;
+  background: var(--surface-muted);
 }
 .sh-card__media img {
   transition: transform 1s ease;
@@ -527,11 +576,15 @@ li {
 }
 @media (max-width: 639px) {
   .sh-section {
-    padding-block: 40px;
+    padding-block: var(--section-space);
   }
   .sh-title {
     font-size: 18px;
     line-height: 22px;
+  }
+  .home-landing .home-section-head .sh-title {
+    font-size: 16px;
+    line-height: 20px;
   }
   .sh-whyus-title {
     font-size: 22px;

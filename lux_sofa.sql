@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 8.0.44, for Win64 (x86_64)
 --
--- Host: 127.0.0.1    Database: sofa_house
+-- Host: 127.0.0.1    Database: lux_sofa
 -- ------------------------------------------------------
 -- Server version	8.0.44
 

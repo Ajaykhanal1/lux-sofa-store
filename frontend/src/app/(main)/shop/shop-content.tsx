@@ -12,18 +12,10 @@ import { getApiUrl } from "@/lib/env";
 import { formatNpr } from "@/lib/utils";
 import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, LayoutList, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8F1424]";
-const lightFocusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]";
 
 const categories: CategoryNode[] = [
   { id: 0, name: "All", slug: "all" },
-];
-
-const sortOptions = [
-  { value: "featured", label: "Featured" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
-  { value: "name", label: "Name" },
 ];
 
 interface SidebarFiltersProps {
@@ -69,7 +61,7 @@ function SidebarFilters({
         <button
           type="button"
           onClick={onReset}
-          className={`mb-10 inline-flex items-center gap-2 font-lux text-[10px] font-medium uppercase tracking-[0.18em] text-[#7A7369] transition-colors hover:text-[#8F1424] ${focusRing}`}
+          className={`mb-10 inline-flex items-center gap-2 font-lux text-[10px] font-medium uppercase tracking-[0.18em] text-[#7A7369] transition-colors hover:text-[var(--primary)] ${focusRing}`}
         >
           <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
           Clear filters
@@ -89,7 +81,7 @@ function SidebarFilters({
         >
           <div className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-[#DCD5CB]" />
           <div
-            className="absolute top-1/2 h-[2px] -translate-y-1/2 bg-[#8F1424]"
+            className="absolute top-1/2 h-[2px] -translate-y-1/2 bg-[var(--primary)]"
             style={{ left: `${minPercent}%`, width: `${maxPercent - minPercent}%` }}
           />
           <div
@@ -128,7 +120,7 @@ function SidebarFilters({
             return (
               <li key={category.id} className="border-b border-[#E8E2D9] last:border-b-0">
                 <div className="group flex items-center gap-3 py-3.5">
-                  <span className={`h-px w-3 shrink-0 transition-colors ${isActive ? "bg-[#8F1424]" : "bg-transparent group-hover:bg-[#8F1424]"}`} />
+                  <span className={`h-px w-3 shrink-0 transition-colors ${isActive ? "bg-[var(--primary)]" : "bg-transparent group-hover:bg-[var(--primary)]"}`} />
                   {catValue === "all" ? (
                     <button
                       onClick={() => setActiveCategory(catValue)}
@@ -150,7 +142,7 @@ function SidebarFilters({
                         e.stopPropagation();
                         toggleExpanded(category.id);
                       }}
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center border border-[#DCD5CB] text-[#6F6960] transition-colors hover:border-[#8F1424] hover:text-[#8F1424] ${focusRing}`}
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center border border-[#DCD5CB] text-[#6F6960] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] ${focusRing}`}
                       aria-label="Toggle subcategories"
                     >
                       <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} strokeWidth={1.5} />
@@ -166,7 +158,7 @@ function SidebarFilters({
                         <li key={sub.id}>
                           <Link
                             href={`/category/${catValue}/${subCatValue}`}
-                            className={`block text-left font-display text-[13px] transition-colors ${activeCategory === subCatValue ? "font-semibold text-[#8F1424]" : "text-[#6F6960] hover:text-[#1F1C19]"} ${focusRing}`}
+                            className={`block text-left font-display text-[13px] transition-colors ${activeCategory === subCatValue ? "font-semibold text-[var(--primary)]" : "text-[#6F6960] hover:text-[#1F1C19]"} ${focusRing}`}
                           >
                             {subCatName}
                           </Link>
@@ -184,7 +176,7 @@ function SidebarFilters({
   );
 }
 
-export default function ShopPage({ initialProducts, initialTotal, initialLastPage, initialCurrentPage, initialCategories, initialSearch, initialMinPrice, initialMaxPrice, initialSort }: {
+export default function ShopPage({ initialProducts, initialTotal, initialLastPage, initialCurrentPage, initialCategories, initialSearch, initialMinPrice, initialMaxPrice, initialSort, initialCategory }: {
   initialProducts?: Product[];
   initialTotal?: number;
   initialLastPage?: number;
@@ -194,8 +186,9 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
   initialMinPrice?: number | null;
   initialMaxPrice?: number | null;
   initialSort?: string;
+  initialCategory?: string;
 }) {
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [activeCategory, setActiveCategory] = useState<string>(initialCategory || "all");
   const [activeSort, setActiveSort] = useState<string>(initialSort || "featured");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -258,21 +251,14 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
     setPageData((prev) => ({ ...prev, current_page: p }));
     pushUrl(buildUrlParams(p, activeSort, priceRange, searchTerm));
   }, [pushUrl, buildUrlParams, activeSort, priceRange, searchTerm]);
-  const setSort = useCallback((s: string) => {
-    ssrSyncedRef.current = false;
-    setActiveSort(s);
-    setPageData((prev) => ({ ...prev, current_page: 1 }));
-    pushUrl(buildUrlParams(1, s, priceRange, searchTerm));
-  }, [pushUrl, buildUrlParams, priceRange, searchTerm]);
-
   const resetFilters = useCallback(() => {
     ssrSyncedRef.current = false;
-    setActiveCategory("all");
+    setActiveCategory(initialCategory || "all");
     setActiveSort("featured");
     setPriceRange([0, maxPrice]);
     setPageData((prev) => ({ ...prev, current_page: 1 }));
     pushUrl({});
-  }, [pushUrl, maxPrice]);
+  }, [pushUrl, maxPrice, initialCategory]);
 
   // Re-seed from SSR props when the URL changed via browser nav (back/forward, links).
   // ponytail: props change identity on every RSC render, so key on values, not initialProducts.
@@ -286,10 +272,10 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
     });
     setActiveSort(initialSort || "featured");
     setPriceRange([initialMinPrice ?? 0, initialMaxPrice ?? maxPrice]);
-    setActiveCategory("all");
+    setActiveCategory(initialCategory || "all");
     setSearchTerm(initialSearch || "");
     ssrSyncedRef.current = true;
-  }, [initialCurrentPage, initialSort, initialMinPrice, initialMaxPrice, initialSearch, maxPrice]);
+  }, [initialCurrentPage, initialSort, initialMinPrice, initialMaxPrice, initialSearch, maxPrice, initialCategory]);
 
   // ponytail: server page is static (no searchParams) — sync filtered/deep-link URLs on hard load, then fetch client-side
   useEffect(() => {
@@ -452,43 +438,6 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
 
   return (
     <main className="min-h-screen bg-[#F7F5F1] text-[#1F1C19]">
-      <section className="border-b border-[#DCD5CB] bg-[#1F1C19] text-white">
-        <Container className="max-w-none mx-0 px-3 md:max-w-[1300px] md:mx-auto md:px-4 lg:px-6">
-          <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-lux text-[9px] uppercase tracking-[0.18em] text-white/50">
-                <Link href="/shop" className={`transition-colors hover:text-white ${lightFocusRing}`}>Shop</Link>
-                <span aria-hidden="true">/</span>
-                <span className="text-white/80">{activeCategory === "all" ? "All" : activeCategory}</span>
-              </nav>
-              <span aria-hidden="true" className="hidden h-3 w-px bg-white/20 sm:block" />
-              <h1 className="font-display text-[16px] font-semibold tracking-[-0.01em] md:text-[18px]">
-                The Collection
-              </h1>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="font-lux text-[9px] uppercase tracking-[0.18em] text-white/50">
-                {totalCount} pieces
-              </span>
-              <div className="relative flex items-center gap-2">
-                <label htmlFor="shop-sort" className="font-lux text-[9px] uppercase tracking-[0.18em] text-white/50">Sort</label>
-                <select
-                  id="shop-sort"
-                  value={activeSort}
-                  onChange={(e) => setSort(e.target.value)}
-                  className={`w-[152px] cursor-pointer appearance-none border-b border-white/30 bg-transparent py-0.5 pr-6 text-xs text-white [color-scheme:dark] focus:border-white focus:outline-none [&>option]:bg-[#1F1C19] [&>option]:text-white ${lightFocusRing}`}
-                >
-                  {sortOptions.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute top-1/2 right-0 h-3.5 w-3.5 -translate-y-1/2 text-white/60" strokeWidth={1.5} />
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
-
       <section className="py-6 md:py-8">
         <Container className="max-w-none mx-0 px-3 md:max-w-[1300px] md:mx-auto md:px-4 lg:px-6">
           <div className="grid gap-12 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16">
@@ -579,7 +528,7 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
                   </p>
                   <button
                     onClick={resetFilters}
-                    className={`mt-6 border-b border-[#8F1424] pb-1 font-lux text-[10px] uppercase tracking-[0.18em] text-[#8F1424] ${focusRing}`}
+                    className={`mt-6 border-b border-[var(--primary)] pb-1 font-lux text-[10px] uppercase tracking-[0.18em] text-[var(--primary)] ${focusRing}`}
                   >
                     Clear filters
                   </button>
@@ -591,7 +540,7 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
                   <button
                     onClick={() => goToPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
-                    className={`inline-flex min-h-11 items-center gap-2 font-lux text-[10px] uppercase tracking-[0.18em] text-[#6F6960] transition-colors hover:text-[#8F1424] disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`}
+                    className={`inline-flex min-h-11 items-center gap-2 font-lux text-[10px] uppercase tracking-[0.18em] text-[#6F6960] transition-colors hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`}
                   >
                     <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
                     Previous
@@ -607,7 +556,7 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
                           key={p}
                           onClick={() => goToPage(p)}
                           aria-current={p === currentPage ? "page" : undefined}
-                          className={`flex h-11 min-w-11 items-center justify-center px-2 font-display text-sm transition-colors ${p === currentPage ? "bg-[#1F1C19] text-white" : "text-[#6F6960] hover:text-[#8F1424]"} ${focusRing}`}
+                          className={`flex h-11 min-w-11 items-center justify-center px-2 font-display text-sm transition-colors ${p === currentPage ? "bg-[var(--primary)] text-white" : "text-[#6F6960] hover:text-[var(--primary)]"} ${focusRing}`}
                         >
                           {p}
                         </button>
@@ -617,7 +566,7 @@ export default function ShopPage({ initialProducts, initialTotal, initialLastPag
                   <button
                     onClick={() => goToPage(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages}
-                    className={`inline-flex min-h-11 items-center gap-2 font-lux text-[10px] uppercase tracking-[0.18em] text-[#6F6960] transition-colors hover:text-[#8F1424] disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`}
+                    className={`inline-flex min-h-11 items-center gap-2 font-lux text-[10px] uppercase tracking-[0.18em] text-[#6F6960] transition-colors hover:text-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`}
                   >
                     Next
                     <ChevronRight className="h-4 w-4" strokeWidth={1.5} />

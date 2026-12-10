@@ -149,7 +149,7 @@ if (envValue($envFile, 'APP_KEY') === '') {
 step('Database');
 $host = envValue($envFile, 'DB_HOST', '127.0.0.1');
 $port = envValue($envFile, 'DB_PORT', '3306');
-$database = envValue($envFile, 'DB_DATABASE', 'sofa_house');
+$database = envValue($envFile, 'DB_DATABASE', 'lux_sofa');
 $username = envValue($envFile, 'DB_USERNAME', 'root');
 $password = envValue($envFile, 'DB_PASSWORD');
 
@@ -170,14 +170,14 @@ $existing = $pdo->query("SHOW TABLES FROM `{$database}`")->fetchAll(PDO::FETCH_C
 $count = in_array('products', $existing, true)
     ? (int) $pdo->query("SELECT COUNT(*) FROM `{$database}`.`products`")->fetchColumn()
     : 0;
-$dump = $root . '/sofa_house.sql';
+$dump = $root . '/lux_sofa.sql';
 
 if ($count > 0) {
     echo "database already holds {$count} products - keeping it" . PHP_EOL;
 } elseif (! is_file($dump)) {
-    echo 'sofa_house.sql is missing - run the migrations only' . PHP_EOL;
+    echo 'lux_sofa.sql is missing - run the migrations only' . PHP_EOL;
 } else {
-    echo 'importing sofa_house.sql ...' . PHP_EOL;
+    echo 'importing lux_sofa.sql ...' . PHP_EOL;
     $pdo->exec("USE `{$database}`");
     $imported = 0;
     foreach (statements(file_get_contents($dump)) as $statement) {

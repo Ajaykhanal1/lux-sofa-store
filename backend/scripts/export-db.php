@@ -5,7 +5,7 @@
  *
  *     php backend/scripts/export-db.php
  *
- * Writes sofa_house.sql with the current schema and data. The runtime tables
+ * Writes lux_sofa.sql with the current schema and data. The runtime tables
  * (sessions, cache, queued jobs, login tokens) are exported without their rows,
  * so a clone starts with a clean slate instead of someone else's session.
  */
@@ -54,14 +54,14 @@ function mysqldumpBinary(): ?string
 
 $host = envValue($envFile, 'DB_HOST', '127.0.0.1');
 $port = envValue($envFile, 'DB_PORT', '3306');
-$database = envValue($envFile, 'DB_DATABASE', 'sofa_house');
+$database = envValue($envFile, 'DB_DATABASE', 'lux_sofa');
 $username = envValue($envFile, 'DB_USERNAME', 'root');
 $password = envValue($envFile, 'DB_PASSWORD');
 
 $binary = mysqldumpBinary();
 if ($binary === null) {
     echo "mysqldump was not found. Install the MySQL client tools or run:\n";
-    echo "  mysqldump --host=$host --port=$port --user=$username --default-character-set=utf8mb4 --single-transaction --skip-lock-tables $database > sofa_house.sql\n";
+    echo "  mysqldump --host=$host --port=$port --user=$username --default-character-set=utf8mb4 --single-transaction --skip-lock-tables $database > lux_sofa.sql\n";
     exit(1);
 }
 
@@ -95,6 +95,6 @@ foreach ($lines as $line) {
     $kept[] = $line;
 }
 
-file_put_contents($root . '/sofa_house.sql', implode("\n", $kept) . "\n");
+file_put_contents($root . '/lux_sofa.sql', implode("\n", $kept) . "\n");
 
-echo 'sofa_house.sql written (' . round(strlen(implode("\n", $kept)) / 1048576, 1) . ' MB)' . PHP_EOL;
+echo 'lux_sofa.sql written (' . round(strlen(implode("\n", $kept)) / 1048576, 1) . ' MB)' . PHP_EOL;

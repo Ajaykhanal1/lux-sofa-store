@@ -128,16 +128,16 @@ const customPeriods = [
   { key: "last_year", label: "Last Year" },
 ];
 
-const PRIMARY = "#000000";
-const PRIMARY_DARK = "#091578";
-const SECONDARY = "#FE3208";
-const PRIMARY_SOFT = "#EEF1FB";
+const PRIMARY = "var(--primary)";
+const PRIMARY_DARK = "var(--primary-dark)";
+const SECONDARY = "var(--secondary)";
+const PRIMARY_SOFT = "var(--primary-light)";
 
 const CARD_THEMES = {
-  revenue:   { gradient: "from-emerald-600 to-teal-700",     shadow: "shadow-emerald-700/40", glow: "bg-emerald-500/30" },
-  orders:    { gradient: "from-blue-700 to-violet-800",       shadow: "shadow-blue-700/40",    glow: "bg-blue-500/30" },
-  customers: { gradient: "from-pink-600 to-purple-800",       shadow: "shadow-pink-700/40",    glow: "bg-pink-500/30" },
-  products:  { gradient: "from-cyan-700 to-blue-800",         shadow: "shadow-cyan-700/40",    glow: "bg-cyan-500/30" },
+  revenue:   { gradient: "from-[var(--primary)] to-[var(--primary-dark)]", shadow: "shadow-black/20", glow: "bg-white/20" },
+  orders:    { gradient: "from-[var(--secondary)] to-[var(--secondary-dark)]", shadow: "shadow-black/20", glow: "bg-white/20" },
+  customers: { gradient: "from-[var(--primary)] to-[var(--primary-hover)]", shadow: "shadow-black/20", glow: "bg-white/20" },
+  products:  { gradient: "from-[var(--secondary)] to-[var(--secondary-hover)]", shadow: "shadow-black/20", glow: "bg-white/20" },
   lowStock:  { gradient: "from-amber-600 to-red-700",         shadow: "shadow-amber-700/40",   glow: "bg-amber-500/30" },
   outStock:  { gradient: "from-rose-700 to-red-900",          shadow: "shadow-rose-800/40",    glow: "bg-rose-500/30" },
 } as const;
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-3">
           <div
             className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg"
-            style={{ backgroundColor: PRIMARY, boxShadow: "0 10px 25px -10px rgba(11,30,156,0.5)" }}
+            style={{ backgroundColor: PRIMARY, boxShadow: "0 10px 25px -10px rgba(var(--primary-rgb), 0.35)" }}
           >
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -605,7 +605,7 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div
             className="p-5 text-white"
-            style={{ background: "linear-gradient(135deg, #7C3AED 0%, #C026D3 100%)" }}
+            style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
           >
             <div className="flex items-center justify-between">
               <div>
@@ -650,7 +650,7 @@ export default function AdminDashboard() {
                             ? "linear-gradient(135deg, #94A3B8 0%, #64748B 100%)"
                             : i === 2
                             ? "linear-gradient(135deg, #D97706 0%, #B45309 100%)"
-                            : "linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)",
+                            : "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)",
                         }}
                       >
                         {medal ?? (i + 1)}
@@ -667,13 +667,13 @@ export default function AdminDashboard() {
                         <p className="text-sm font-semibold text-slate-800 truncate">{c.name}</p>
                         <div className="flex items-center gap-2 mt-1.5">
                           <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #7C3AED 0%, #C026D3 100%)" }} />
+                            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%)" }} />
                           </div>
                           <span className="text-xs text-slate-500 flex-shrink-0">{c.orders_count} orders</span>
                         </div>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-bold" style={{ color: "#7C3AED" }}>{formatRs(c.total_spent)}</p>
+                        <p className="text-sm font-bold" style={{ color: PRIMARY }}>{formatRs(c.total_spent)}</p>
                       </div>
                     </div>
                   </li>

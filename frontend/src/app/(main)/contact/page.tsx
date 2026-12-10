@@ -80,7 +80,7 @@ export default function ContactPage() {
               className="object-cover"
             />
             <div className="absolute inset-y-0 left-0 hidden w-px bg-line lg:block" />
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#c71636]/75 to-transparent p-6 text-[12px] tracking-[0.12em] text-white/85 lg:text-[13px]">
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[var(--primary-dark)]/75 to-transparent p-6 text-[12px] tracking-[0.12em] text-white/85 lg:text-[13px]">
               Sitapaila, Swayambhu
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function ContactPage() {
           <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr]">
             <div
               id="enquiry"
-              className="border border-line bg-white p-7 md:p-10"
+              className="scroll-mt-24 border border-line bg-white p-7 md:p-10"
             >
               <p className="text-[12px] font-medium tracking-[0.2em] text-brand">
                 Enquiries

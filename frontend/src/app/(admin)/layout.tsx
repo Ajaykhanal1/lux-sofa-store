@@ -11,7 +11,7 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-screen bg-[#ebf4f5]">
+    <div className="admin-theme min-h-screen bg-[#ebf4f5]">
       <AlertProvider>{children}</AlertProvider>
     </div>
   );

@@ -4,7 +4,7 @@
 **Project root:** `F:\sofa house`
 **Scope:** Laravel 12 / Sanctum API (`backend`) + Next.js 15 / React 19 frontend (`frontend`)
 **Method:** Independent live + isolated-database testing. Prior claims in `SOFA_HOUSE_AUDIT_REPORT.md` were treated as unverified and re-tested from scratch.
-**Data safety:** All mutating tests ran only against the synthetic `sofa_house_test` database. The live `sofa_house` database was inspected read-only; one QA registration account created during testing was deleted afterwards. No secret key, password, or environment value is reproduced in this report.
+**Data safety:** All mutating tests ran only against the synthetic `lux_sofa_test` database. The live `lux_sofa` database was inspected read-only; one QA registration account created during testing was deleted afterwards. No secret key, password, or environment value is reproduced in this report.
 
 ---
 
@@ -54,8 +54,8 @@ Priority scale (as supplied):
 
 - Inspected the full project tree before testing: routes, controllers, models, migrations, middleware, services, frontend contexts/pages, config, and prior audit report.
 - Live services at start: backend `http://127.0.0.1:8000`, frontend `http://127.0.0.1:3000`, MySQL on port `3309`.
-- Created isolated DB `sofa_house_test`, migrated from scratch, seeded 4 synthetic users + 4 synthetic products.
-- Ran a second backend on `http://127.0.0.1:8001` with `APP_ENV=testing` and `backend/.env.testing` (`DB_DATABASE=sofa_house_test`) so no test mutation could reach live data.
+- Created isolated DB `lux_sofa_test`, migrated from scratch, seeded 4 synthetic users + 4 synthetic products.
+- Ran a second backend on `http://127.0.0.1:8001` with `APP_ENV=testing` and `backend/.env.testing` (`DB_DATABASE=lux_sofa_test`) so no test mutation could reach live data.
 - Authenticated suites used direct Sanctum tokens issued to synthetic accounts to avoid login-throttle pollution of live accounts. Token values are redacted in every evidence file.
 - Evidence scripts/results are under `C:\Users\khana\AppData\Local\Temp\opencode\` (`qa_public.mjs`, `qa_full.mjs`, `qa_retest.mjs`, `qa_otp.mjs`, `qa_misc.mjs`, `qa_frontend.mjs`, and matching `*_results*.json`).
 - Every FAIL was traced to either (a) a real defect — fixed and retested, or (b) an incorrect test assertion — documented explicitly below. No FAIL was silently dismissed.
@@ -71,7 +71,7 @@ Priority scale (as supplied):
 | Node | v24.11.1; npm 11.6.2 |
 | Backend | Laravel 12 + Sanctum; MySQL 8 on port 3309 |
 | Frontend | Next.js 15.5.15 / React 19 / TypeScript |
-| Live DB | `sofa_house` — 32 tables, 80 products, 117 orders, 120 order_items, ~34 users, 6579 media rows, 0 reviews, 0 carts, 0 promo codes |
+| Live DB | `lux_sofa` — 32 tables, 80 products, 117 orders, 120 order_items, ~34 users, 6579 media rows, 0 reviews, 0 carts, 0 promo codes |
 | Live app config | `APP_ENV=local`, `APP_DEBUG=true` (read via `config()`; no secrets read) |
 
 ---
@@ -142,7 +142,7 @@ From `qa_full.mjs`:
 - **Defect F-03 (P1) — fixed:** the `Cart` model had no `$fillable`, so `updateOrCreate()` threw `MassAssignmentException: Add [user_id] to fillable property`. Fix at `backend/app/Models/Cart.php:9`: `protected $fillable = ['user_id', 'product_id', 'quantity'];`.
 - Retest (`qa_retest.mjs`, C01–C06) — **all PASS**: add `201`, read `200` with the new row, cross-user isolation, cross-user delete `404`, owner delete success, row gone after delete.
 - Wishlist add/remove/check/list and cross-user isolation passed in `qa_full.mjs`.
-- Frontend cart (`frontend/src/context/cart-context.tsx`) is `localStorage`-only under key `sofa_house_cart` and never calls `/api/cart`. The API fix benefits external/mobile consumers; there was no frontend regression.
+- Frontend cart (`frontend/src/context/cart-context.tsx`) is `localStorage`-only under key `lux_sofa_cart` and never calls `/api/cart`. The API fix benefits external/mobile consumers; there was no frontend regression.
 
 ---
 
@@ -254,9 +254,9 @@ Every item below is `NOT TESTED` — no claim of PASS is made for them:
 | Actual outbound email delivery (invoice, OTP, verification) | No mail transport sink configured. OTP/verification logic was verified by injecting synthetic codes directly into the isolated DB and calling the HTTP endpoints. |
 | Queue worker delivery of `SendOrderInvoice` | No `queue:listen`/`queue:work` process running; `GuestOrderController.php:88-90` documents the requirement. |
 | Admin media image upload validation | Local PHP CLI server had no writable `upload_tmp_dir`; blocked before Laravel handling. Server was later restarted with a writable temp dir but this case was not re-run. |
-| Live checkout mutations | Prohibited by QA data-safety rule; all order mutations used `sofa_house_test`. |
+| Live checkout mutations | Prohibited by QA data-safety rule; all order mutations used `lux_sofa_test`. |
 | Payment gateway flows | `NOT IMPLEMENTED` in codebase (bank_transfer/cod only; no gateway, no payment status). |
-| `php artisan test` with shipped defaults | FAILS with `could not find driver` because `backend/phpunit.xml:26-27` selects SQLite `:memory:` while PHP has only `pdo_mysql`. With explicit `$env:DB_CONNECTION='mysql'; $env:DB_DATABASE='sofa_house_test'`, **17 tests / 78 assertions passed** in 2.21s. |
+| `php artisan test` with shipped defaults | FAILS with `could not find driver` because `backend/phpunit.xml:26-27` selects SQLite `:memory:` while PHP has only `pdo_mysql`. With explicit `$env:DB_CONNECTION='mysql'; $env:DB_DATABASE='lux_sofa_test'`, **17 tests / 78 assertions passed** in 2.21s. |
 
 ---
 
@@ -275,7 +275,7 @@ Every item below is `NOT TESTED` — no claim of PASS is made for them:
 | F-06b | Product create hardcoded `category_id=1` → FK error | `ProductController.php:253` | Default `null` | Create 201 PASS |
 | F-07 | Product create passed null `description` to NOT NULL | `ProductController.php:259` | Default `''` | Create 201 PASS |
 
-Final regression (fresh `sofa_house_test` seed, `qa_full.mjs`): **77 checks — 74 PASS, 3 FAIL**, and all 3 FAILs were verified test-assertion errors (B05 design-intent, B08 wrong endpoint, V02 wrong response shape), documented in §6, §12, §13. Backend automated suite: **17 passed / 78 assertions** with explicit DB override.
+Final regression (fresh `lux_sofa_test` seed, `qa_full.mjs`): **77 checks — 74 PASS, 3 FAIL**, and all 3 FAILs were verified test-assertion errors (B05 design-intent, B08 wrong endpoint, V02 wrong response shape), documented in §6, §12, §13. Backend automated suite: **17 passed / 78 assertions** with explicit DB override.
 
 ### Full-site responsive audit (post-fix)
 
@@ -308,7 +308,7 @@ Final regression (fresh `sofa_house_test` seed, `qa_full.mjs`): **77 checks — 
 | 15 | **P2/P3** | Full-site horizontal overflow and small touch targets from 320px upward | Chrome CDP DOM audit; 345 width/page checks + clipped-content audit | **FIXED / verified in Chromium** — cross-browser/visual review not done |
 
 ### Cleanup performed
-- Removed the single QA registration account accidentally created in live `sofa_house` (verified `0` QA accounts remain).
+- Removed the single QA registration account accidentally created in live `lux_sofa` (verified `0` QA accounts remain).
 - `backend/.env.testing` and the temporary test servers must be removed/stopped by the operator after this report; they are QA scaffolding, not application code. (Temporary file: `backend/.env.testing`; ports `8001` and the restarted frontend dev server.)
 
 ---

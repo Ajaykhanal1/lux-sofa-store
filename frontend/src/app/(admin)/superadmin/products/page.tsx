@@ -18,6 +18,7 @@ interface AdminProduct {
   sku: string;
   slug?: string;
   featured?: boolean;
+  new_arrival?: boolean;
   status?: 'active' | 'inactive';
   category_id: number;
   category?: { id: number; name: string };
@@ -156,6 +157,22 @@ export default function AdminProducts() {
     }
   };
 
+  const toggleNewArrival = async (product: AdminProduct) => {
+    try {
+      await adminApi.put(`/admin/products/${product.slug}`, {
+        name: product.name,
+        description: product.description,
+        image: product.image,
+        sku: product.sku,
+        new_arrival: !product.new_arrival,
+      });
+      refetch();
+      triggerRevalidate(['/', '/shop', '/products', '/category']);
+    } catch (error) {
+      console.error('Error toggling new arrival:', error);
+    }
+  };
+
   const toggleStatus = async (product: AdminProduct) => {
     try {
       const newStatus = product.status === 'active' ? 'inactive' : 'active';
@@ -284,7 +301,7 @@ export default function AdminProducts() {
                       />
                     </th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Product</th>
-                    <th className="text-left py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Featured</th>
+                    <th className="text-left py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Home</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Price</th>
@@ -313,19 +330,34 @@ export default function AdminProducts() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <button
-                          onClick={() => toggleFeatured(product)}
-                          className={`p-2 rounded-lg transition-colors ${
-                            product.featured
-                              ? 'text-amber-500 hover:text-amber-600 hover:bg-amber-50'
-                              : 'text-slate-300 hover:text-amber-500 hover:bg-amber-50'
-                          }`}
-                          title={product.featured ? 'Remove from featured' : 'Add to featured'}
-                        >
-                          <svg className="w-6 h-6" fill={product.featured ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                          </svg>
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => toggleFeatured(product)}
+                            className={`p-2 rounded-lg transition-colors ${
+                              product.featured
+                                ? 'text-amber-500 hover:text-amber-600 hover:bg-amber-50'
+                                : 'text-slate-300 hover:text-amber-500 hover:bg-amber-50'
+                            }`}
+                            title={product.featured ? 'Remove from featured' : 'Add to featured'}
+                          >
+                            <svg className="w-6 h-6" fill={product.featured ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                            </svg>
+                          </button>
+                          <button
+                            onClick={() => toggleNewArrival(product)}
+                            className={`p-2 rounded-lg transition-colors ${
+                              product.new_arrival
+                                ? 'text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50'
+                                : 'text-slate-300 hover:text-emerald-500 hover:bg-emerald-50'
+                            }`}
+                            title={product.new_arrival ? 'Remove from new arrivals' : 'Add to new arrivals'}
+                          >
+                            <svg className="w-6 h-6" fill={product.new_arrival ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                          </button>
+                        </div>
                       </td>
                       <td className="py-4 px-6">
                         <button
@@ -471,6 +503,15 @@ export default function AdminProducts() {
                       >
                         <svg className="w-5 h-5" fill={product.featured ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => toggleNewArrival(product)}
+                        className={`h-11 w-11 p-0 rounded-lg ${product.new_arrival ? 'text-emerald-500' : 'text-slate-300'}`}
+                        title={product.new_arrival ? 'Remove from new arrivals' : 'Add to new arrivals'}
+                      >
+                        <svg className="w-5 h-5" fill={product.new_arrival ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                       </button>
                       <Link

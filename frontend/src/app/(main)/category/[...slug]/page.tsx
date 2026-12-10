@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import CategoryPage from "./category-content";
+import ShopPage from "../../shop/shop-content";
 import { getApiUrl } from "@/lib/env";
 import { jsonLdScript, SITE_URL } from "@/lib/seo";
 import type { CategoryNode, Product, ProductsPageResult } from "@/lib/products";
@@ -130,12 +130,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(itemListJsonLd) }}
       />
-      <CategoryPage
-        slug={slug}
+      <ShopPage
         initialProducts={products}
         initialTotal={total}
         initialLastPage={lastPage}
+        initialCurrentPage={1}
         initialCategories={initialCategories}
+        initialCategory={category}
       />
     </>
   );

@@ -80,17 +80,19 @@ export default function AdminPaymentQr() {
           <h3 className="text-sm font-medium text-slate-700">Bank QR image (optional)</h3>
           <div className="mt-3 flex items-start gap-4">
             {settings.bank_qr_image ? (
-              <div className="relative h-32 w-32 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <img src={settings.bank_qr_image} alt="Bank QR" className="h-full w-full object-contain" />
+              <div className="flex w-fit flex-col items-center gap-2">
+                <div className="flex h-40 w-40 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <img src={settings.bank_qr_image} alt="Bank QR code preview" className="max-h-full max-w-full rounded-md bg-white object-contain p-1" />
+                </div>
                 <button
                   type="button"
                   onClick={() => setSettings((current) => ({ ...current, bank_qr_image: "" }))}
-                  className="absolute right-2 top-2 rounded-full bg-red-500 h-11 w-11 p-0 text-white hover:bg-red-600"
-                  aria-label="Remove bank QR image"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-red-700 hover:text-red-800"
                 >
-                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
+                  Remove QR
                 </button>
               </div>
             ) : (

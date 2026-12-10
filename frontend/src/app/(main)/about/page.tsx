@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 const media = (file: string) =>
   `${getApiUrl()}/storage/uploads/media/2026/10/home/${file}.webp`;
 
-const HERO_IMAGE = media("about-hero");
 const STORY_IMAGE = media("about-story");
 const EXPERTISE_IMAGE = media("about-expertise");
 const CUSTOM_IMAGE = media("about-custom");
@@ -23,7 +22,7 @@ const QUALITY_IMAGE_TWO = media("about-quality-2");
 const FINAL_IMAGE = media("promo");
 
 const button =
-  "inline-flex h-12 items-center justify-center px-7 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors";
+  "inline-flex min-h-12 items-center px-6 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 const EXPERTISE = [
   "Luxury Sofa Sets",
@@ -148,89 +147,16 @@ const QUALITY = [
 ];
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="home-eyebrow text-brand">{children}</p>;
+  return <p className="text-[12px] font-medium tracking-[0.2em] text-brand">{children}</p>;
 }
 
 export default function AboutPage() {
   return (
     <main className="home-page flex-1 bg-white text-ink">
-      {/* 01 — Luxury brand hero */}
-      <section className="relative min-h-[640px] bg-ink text-white md:min-h-[760px]">
-        <Image
-          src={HERO_IMAGE}
-          alt="Premium luxury furniture and decor in a refined interior"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-70"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />
-
-        <Container className="relative z-10 flex min-h-[640px] flex-col justify-center py-24 md:min-h-[760px] md:py-32">
-          <div className="max-w-[880px]">
-            <Eyebrow>Lux Sofa · Sofa & Furniture Manufacturer</Eyebrow>
-            <h1 className="home-display mt-6 text-[42px] leading-[0.98] sm:text-[62px] lg:text-[84px]">
-              Crafting Luxury.
-              <br />
-              Designing Comfort.
-              <br />
-              <span className="home-accent normal-case tracking-normal text-brand">
-                Creating Timeless Furniture.
-              </span>
-            </h1>
-            <p className="mt-7 max-w-[700px] text-[15px] leading-8 text-white/75 md:text-[17px]">
-              With over 15 years of experience in sofa and furniture manufacturing, we
-              specialize in creating premium, luxurious, and customized furniture that
-              brings comfort, elegance, and personality to every space. From beautifully
-              crafted sofas to complete furniture solutions, we turn your ideas into reality
-              through exceptional craftsmanship and attention to detail.
-            </p>
-
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/shop"
-                className={`${button} bg-brand text-ink hover:bg-brand`}
-              >
-                Explore Our Collection
-              </Link>
-              <Link
-                href="/contact"
-                className={`${button} border border-white/40 text-white hover:border-brand hover:text-brand`}
-              >
-                Customize Your Furniture
-              </Link>
-            </div>
-
-            <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-4 border-t border-white/15 pt-6">
-              <div>
-                <span className="home-display block text-[30px] text-brand">15+</span>
-                <span className="text-[11px] uppercase tracking-[0.18em] text-white/60">
-                  Years of experience
-                </span>
-              </div>
-              <div>
-                <span className="home-display block text-[30px] text-brand">Lalitpur</span>
-                <span className="text-[11px] uppercase tracking-[0.18em] text-white/60">
-                  Based in Nepal
-                </span>
-              </div>
-              <div>
-                <span className="home-display block text-[30px] text-brand">Made to fit</span>
-                <span className="text-[11px] uppercase tracking-[0.18em] text-white/60">
-                  Custom furniture
-                </span>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* 02 — Our story & experience */}
-      <section className="bg-muted-surface">
+      <section className="bg-white py-10 md:py-12">
         <Container>
-          <div className="grid gap-12 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-20 md:py-28">
-            <div className="relative h-[420px] md:h-[560px]">
+          <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
+            <div className="relative aspect-[4/3]">
               <Image
                 src={STORY_IMAGE}
                 alt="Upholstered furniture being crafted with attention to detail"
@@ -249,27 +175,27 @@ export default function AboutPage() {
 
             <div>
               <Eyebrow>Our Story & Experience</Eyebrow>
-              <h2 className="home-display mt-5 text-[34px] leading-[1.02] md:text-[52px]">
+              <h2 className="home-display mt-3 text-[30px] leading-tight md:text-[40px]">
                 Built on craft.
                 <br />
-                <span className="home-accent normal-case tracking-normal text-brand">
+                <span className="text-brand">
                   Driven by comfort.
                 </span>
               </h2>
-              <p className="mt-7 text-[15px] leading-8 text-muted-ink">
+              <p className="mt-3 text-[14px] leading-7 text-muted-ink">
                 Lux Sofa is a Lalitpur-based sofa and furniture manufacturer with more than
                 15 years of experience designing and producing pieces for Nepali homes. What
                 began as a focus on well-made sofas has grown into a complete approach to
                 living room, bedroom, dining and office furniture.
               </p>
-              <p className="mt-5 text-[15px] leading-8 text-muted-ink">
+              <p className="mt-3 text-[14px] leading-7 text-muted-ink">
                 We work with premium materials, consider how each piece is used every day,
                 and pay close attention to the frame, cushioning, upholstery and finishing.
                 The result is furniture that feels refined, comfortable and personal rather
                 than mass-produced.
               </p>
 
-              <div className="mt-10 grid gap-x-8 gap-y-7 border-t border-line pt-8 sm:grid-cols-2">
+              <div className="mt-6 grid gap-x-6 gap-y-4 border-t border-line pt-5 sm:grid-cols-2">
                 <div>
                   <h3 className="text-[15px] font-semibold">Sofa specialists</h3>
                   <p className="mt-2 text-[13px] leading-7 text-muted-ink">
@@ -301,10 +227,10 @@ export default function AboutPage() {
       </section>
 
       {/* 03 — Our furniture expertise */}
-      <section className="bg-white py-20 md:py-28">
+      <section className="bg-muted-surface py-10 md:py-12">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            <div className="relative h-[480px] md:h-[620px]">
+          <div className="grid items-center gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+            <div className="relative aspect-[4/5]">
               <Image
                 src={EXPERTISE_IMAGE}
                 alt="Handcrafted furniture pieces for living, dining and bedroom spaces"
@@ -323,24 +249,24 @@ export default function AboutPage() {
 
             <div>
               <Eyebrow>Our Furniture Expertise</Eyebrow>
-              <h2 className="home-display mt-5 text-[34px] leading-[1.02] md:text-[52px]">
+              <h2 className="home-display mt-3 text-[30px] leading-tight md:text-[40px]">
                 Complete furniture
                 <br />
-                <span className="home-accent normal-case tracking-normal text-brand">
+                <span className="text-brand">
                   for every room.
                 </span>
               </h2>
-              <p className="mt-6 max-w-[620px] text-[15px] leading-8 text-muted-ink">
+              <p className="mt-3 max-w-[620px] text-[14px] leading-7 text-muted-ink">
                 From a single statement sofa to a full living space, our range covers the
                 pieces that make a home feel finished. Every category is selected or made
                 with comfort, proportion and lasting quality in mind.
               </p>
 
-              <div className="mt-9 grid gap-x-8 sm:grid-cols-2">
+              <div className="mt-6 grid gap-x-6 sm:grid-cols-2">
                 {EXPERTISE.map((item, index) => (
                   <div
                     key={item}
-                    className="flex items-baseline gap-4 border-b border-line py-3.5"
+                    className="flex items-baseline gap-3 border-b border-line py-2.5"
                   >
                     <span className="text-[10px] font-semibold tracking-[0.14em] text-brand">
                       {String(index + 1).padStart(2, "0")}
@@ -355,43 +281,43 @@ export default function AboutPage() {
       </section>
 
       {/* 04 — Custom furniture manufacturing */}
-      <section className="bg-ink text-white">
+      <section id="custom-furniture" className="scroll-mt-24 bg-white py-10 md:py-12">
         <Container>
-          <div className="grid gap-12 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-20 md:py-28">
+          <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
             <div>
               <Eyebrow>Custom Furniture Manufacturing</Eyebrow>
-              <h2 className="home-display mt-5 text-[36px] leading-[1.02] md:text-[54px]">
+              <h2 className="home-display mt-3 text-[30px] leading-tight md:text-[40px]">
                 Your Vision,
                 <br />
-                <span className="home-accent normal-case tracking-normal text-brand">
+                <span className="text-brand">
                   Our Craftsmanship.
                 </span>
               </h2>
-              <p className="mt-7 max-w-[660px] text-[15px] leading-8 text-white/70">
+              <p className="mt-3 max-w-[660px] text-[14px] leading-7 text-muted-ink">
                 Looking for something unique? We manufacture customized sofas and furniture
                 according to your preferred designs, dimensions, materials, colors, and
                 styles. Whether you have a reference image or your own idea, our team works
                 with you to create furniture that perfectly matches your space and lifestyle.
               </p>
 
-              <div className="mt-9 grid gap-x-8 gap-y-4 border-y border-white/12 py-8 sm:grid-cols-2">
+              <div className="mt-6 grid gap-x-6 gap-y-3 border-y border-line py-5 sm:grid-cols-2">
                 {CUSTOM_OPTIONS.map((option) => (
                   <div key={option} className="flex items-start gap-3">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-brand" aria-hidden />
-                    <span className="text-[13px] leading-6 text-white/75">{option}</span>
+                    <span className="text-[13px] leading-6 text-ink">{option}</span>
                   </div>
                 ))}
               </div>
 
               <Link
                 href="/contact"
-                className={`${button} mt-8 bg-brand text-ink hover:bg-brand`}
+                className={`${button} mt-6 bg-brand text-white hover:bg-brand-dark`}
               >
                 Request a Custom Design
               </Link>
             </div>
 
-            <div className="relative h-[440px] md:h-[560px]">
+            <div className="relative aspect-[4/3]">
               <Image
                 src={CUSTOM_IMAGE}
                 alt="Custom upholstered furniture made to customer preferences"
@@ -410,15 +336,15 @@ export default function AboutPage() {
       </section>
 
       {/* 05 — Why choose us */}
-      <section className="bg-muted-surface py-20 md:py-28">
+      <section className="bg-white py-10 md:py-12">
         <Container>
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <Eyebrow>Why Choose Us</Eyebrow>
-              <h2 className="home-display mt-5 max-w-[760px] text-[34px] leading-[1.02] md:text-[52px]">
+              <h2 className="home-display mt-3 max-w-[760px] text-[30px] leading-tight md:text-[40px]">
                 Nine reasons to choose
                 <br />
-                <span className="home-accent normal-case tracking-normal text-brand">
+                <span className="text-brand">
                   Lux Sofa.
                 </span>
               </h2>
@@ -429,13 +355,13 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
             {WHY_CHOOSE_US.map((item, index) => (
-              <div key={item.title} className="bg-muted-surface p-7">
+              <div key={item.title} className="bg-white p-5">
                 <span className="home-display text-[12px] text-brand">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 text-[16px] font-semibold text-ink">{item.title}</h3>
+                <h3 className="mt-3 text-[16px] font-semibold text-ink">{item.title}</h3>
                 <p className="mt-2 text-[13px] leading-7 text-muted-ink">{item.body}</p>
               </div>
             ))}
@@ -444,27 +370,27 @@ export default function AboutPage() {
       </section>
 
       {/* 06 — Manufacturing process */}
-      <section className="bg-white py-20 md:py-28">
+      <section className="bg-muted-surface py-10 md:py-12">
         <Container>
           <Eyebrow>Our Manufacturing Process</Eyebrow>
-          <h2 className="home-display mt-5 max-w-[850px] text-[34px] leading-[1.02] md:text-[52px]">
+          <h2 className="home-display mt-3 max-w-[850px] text-[30px] leading-tight md:text-[40px]">
             From first conversation
             <br />
-            <span className="home-accent normal-case tracking-normal text-brand">
+            <span className="text-brand">
               to final installation.
             </span>
           </h2>
 
-          <div className="mt-12 grid gap-px bg-line md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-6 grid gap-px bg-line md:grid-cols-2 xl:grid-cols-4">
             {PROCESS.map((step, index) => (
-              <div key={step.title} className="bg-white p-7">
+              <div key={step.title} className="bg-white p-5">
                 <div className="flex items-center gap-4">
                   <span className="home-display text-[30px] text-brand">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="h-px flex-1 bg-line" aria-hidden />
                 </div>
-                <h3 className="mt-5 text-[15px] font-semibold text-ink">{step.title}</h3>
+                <h3 className="mt-4 text-[15px] font-semibold text-ink">{step.title}</h3>
                 <p className="mt-2 text-[13px] leading-7 text-muted-ink">{step.body}</p>
               </div>
             ))}
@@ -473,9 +399,9 @@ export default function AboutPage() {
       </section>
 
       {/* 07 — Quality & craftsmanship */}
-      <section className="bg-[#1a1917] py-20 text-white md:py-28">
+      <section className="bg-white py-10 md:py-12">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
+          <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
             <div className="grid grid-cols-2 gap-4">
               <div className="relative aspect-[4/5]">
                 <Image
@@ -487,7 +413,7 @@ export default function AboutPage() {
                   className="object-cover"
                 />
               </div>
-              <div className="relative mt-10 aspect-[4/5]">
+              <div className="relative aspect-[4/5]">
                 <Image
                   src={QUALITY_IMAGE_TWO}
                   alt="Upholstery stitching and finishing detail"
@@ -501,24 +427,24 @@ export default function AboutPage() {
 
             <div>
               <Eyebrow>Quality & Craftsmanship</Eyebrow>
-              <h2 className="home-display mt-5 text-[34px] leading-[1.02] md:text-[52px]">
+              <h2 className="home-display mt-3 text-[30px] leading-tight md:text-[40px]">
                 The details
                 <br />
-                <span className="home-accent normal-case tracking-normal text-brand">
+                <span className="text-brand">
                   you feel every day.
                 </span>
               </h2>
-              <p className="mt-6 max-w-[620px] text-[15px] leading-8 text-white/65">
+              <p className="mt-3 max-w-[620px] text-[14px] leading-7 text-muted-ink">
                 True quality is not only seen. It is felt in the way a frame holds, a cushion
                 supports, a fabric settles and a seam finishes. Those details guide how we
                 build and check every piece.
               </p>
 
-              <div className="mt-9 border-y border-white/12">
+              <div className="mt-6 border-y border-line">
                 {QUALITY.map((item) => (
-                  <div key={item.title} className="border-b border-white/10 py-5 last:border-b-0">
-                    <h3 className="text-[14px] font-semibold text-white">{item.title}</h3>
-                    <p className="mt-1.5 text-[13px] leading-7 text-white/55">{item.body}</p>
+                  <div key={item.title} className="border-b border-line py-5 last:border-b-0">
+                    <h3 className="text-[14px] font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-1.5 text-[13px] leading-7 text-muted-ink">{item.body}</p>
                   </div>
                 ))}
               </div>
@@ -528,43 +454,37 @@ export default function AboutPage() {
       </section>
 
       {/* 08 — Final custom / collection CTA */}
-      <section className="relative min-h-[520px] bg-ink text-white">
-        <Image
-          src={FINAL_IMAGE}
-          alt="Handcrafted wooden and upholstered furniture in a warm interior"
-          fill
-          sizes="100vw"
-          loading="lazy"
-          className="object-cover opacity-40"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/65 to-ink/25" />
-
-        <Container className="relative z-10 flex min-h-[520px] flex-col justify-center py-20">
-          <Eyebrow>Collections & Custom Orders</Eyebrow>
-          <h2 className="home-display mt-5 max-w-[900px] text-[38px] leading-[1.02] md:text-[64px]">
-            Let&apos;s Create Your
-            <br />
-            <span className="home-accent normal-case tracking-normal text-brand">
-              Dream Living Space.
-            </span>
-          </h2>
-          <p className="mt-6 max-w-[640px] text-[15px] leading-8 text-white/70">
-            Explore our sofa and furniture collections, or work with us on a custom design
-            made for your room, your style and the way you live.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/shop"
-              className={`${button} bg-brand text-ink hover:bg-brand`}
-            >
-              Explore Collection
-            </Link>
-            <Link
-              href="/contact"
-              className={`${button} border border-white/40 text-white hover:border-brand hover:text-brand`}
-            >
-              Contact Us
-            </Link>
+      <section className="bg-muted-surface py-10 md:py-12">
+        <Container>
+          <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
+            <div className="relative min-h-[280px] lg:min-h-[420px]">
+              <Image
+                src={FINAL_IMAGE}
+                alt="Handcrafted wooden and upholstered furniture in a warm interior"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                loading="lazy"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <Eyebrow>Collections & Custom Orders</Eyebrow>
+              <h2 className="home-display mt-3 text-[30px] leading-tight md:text-[40px]">
+                Let&apos;s Create Your Dream Living Space.
+              </h2>
+              <p className="mt-3 max-w-[560px] text-[14px] leading-7 text-muted-ink">
+                Explore our sofa and furniture collections, or work with us on a custom design
+                made for your room, your style and the way you live.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/shop" className={`${button} bg-brand text-white hover:bg-brand-dark`}>
+                  Explore Collection
+                </Link>
+                <Link href="/contact" className={`${button} border border-brand text-brand hover:bg-white`}>
+                  Contact Us
+                </Link>
+              </div>
+            </div>
           </div>
         </Container>
       </section>

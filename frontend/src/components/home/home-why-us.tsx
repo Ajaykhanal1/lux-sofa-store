@@ -41,7 +41,7 @@ export function HomeWhyUs() {
           >
             <path
               d="M0 150C160 90 260 200 420 150C580 100 700 30 860 80C1000 122 1090 190 1200 140V260H0Z"
-              fill="#ee1e43"
+              fill="var(--primary)"
               fillOpacity="0.22"
             />
             <path

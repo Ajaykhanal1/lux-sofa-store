@@ -152,6 +152,7 @@ class ProductController extends Controller
             ->withAvg('approvedReviews as average_rating', 'rating')
             ->withCount('approvedReviews as reviews_count')
             ->where('status', 'active')
+            ->where('new_arrival', true)
             ->orderBy('created_at', 'desc')
             ->limit($limit)
             ->get();
@@ -254,6 +255,7 @@ class ProductController extends Controller
             'gallery' => 'nullable|array',
             'gallery.*' => 'required|string',
             'featured' => 'sometimes|boolean',
+            'new_arrival' => 'sometimes|boolean',
             'video_url' => 'nullable|string',
         ]);
 
@@ -273,6 +275,7 @@ class ProductController extends Controller
             'sku' => $validated['sku'],
             'status' => $validated['status'] ?? 'active',
             'featured' => $validated['featured'] ?? false,
+            'new_arrival' => $validated['new_arrival'] ?? false,
         ]);
 
         if (isset($validated['category_ids'])) {
@@ -335,6 +338,7 @@ class ProductController extends Controller
             'gallery' => 'nullable|array',
             'gallery.*' => 'required|string',
             'featured' => 'sometimes|boolean',
+            'new_arrival' => 'sometimes|boolean',
             'video_url' => 'sometimes|string|nullable',
         ]);
 
@@ -347,6 +351,7 @@ class ProductController extends Controller
             'video_url' => array_key_exists('video_url', $validated) ? $validated['video_url'] : $product->video_url,
             'sku' => $validated['sku'] ?? $product->sku,
             'featured' => array_key_exists('featured', $validated) ? (bool) $validated['featured'] : $product->featured,
+            'new_arrival' => array_key_exists('new_arrival', $validated) ? (bool) $validated['new_arrival'] : $product->new_arrival,
             'price' => $validated['price'] ?? $product->price,
             'sale_price' => array_key_exists('sale_price', $validated) ? $validated['sale_price'] : $product->sale_price,
             'stock' => $validated['stock'] ?? $product->stock,
@@ -410,6 +415,7 @@ class ProductController extends Controller
             $newProduct->sku = $newSku;
 
             $newProduct->featured = false;
+            $newProduct->new_arrival = false;
             $newProduct->status = 'active';
             $newProduct->save();
 

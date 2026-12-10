@@ -35,7 +35,7 @@ server uses another port or database name.
 ```bash
 cd backend && composer install && cp .env.example .env && php artisan key:generate
 cd backend && php artisan migrate --force && php artisan storage:link
-mysql -u root -p -e "CREATE DATABASE sofa_house" && mysql -u root -p sofa_house < sofa_house.sql
+mysql -u root -p -e "CREATE DATABASE lux_sofa" && mysql -u root -p lux_sofa < lux_sofa.sql
 cd .. && npm install && npm install --prefix frontend && npm run dev
 ```
 
@@ -43,7 +43,7 @@ cd .. && npm install && npm install --prefix frontend && npm run dev
 
 | file | content |
 | --- | --- |
-| `sofa_house.sql` | MySQL dump of the shop: products, categories, orders, customers, reviews, settings, media library |
+| `lux_sofa.sql` | MySQL dump of the shop: products, categories, orders, customers, reviews, settings, media library |
 | `backend/storage/app/public/uploads` | every image of the shop, served at `/storage/...` by the API |
 | `backend/.env` | your local configuration, copied from `backend/.env.example` |
 | `frontend/.env.local` | your local storefront configuration, copied from `frontend/.env.example` |

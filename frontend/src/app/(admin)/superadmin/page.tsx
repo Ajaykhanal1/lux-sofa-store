@@ -6,6 +6,8 @@ import Link from "next/link";
 import { adminApi } from "@/lib/admin-api";
 import { PasswordVisibilityButton } from "@/components/ui/password-visibility-button";
 
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]";
+
 export default function SuperAdminLogin() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -32,93 +34,88 @@ export default function SuperAdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--secondary) 100%)" }}>
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F5F1] px-4 py-12 text-[#1F1C19]">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl border border-white/20 shadow-2xl overflow-hidden">
-          <div className="bg-gradient-to-r from-[var(--primary)] via-[var(--secondary)] to-[var(--primary)] text-white p-6 md:p-8 relative overflow-hidden">
-            <div className="absolute -left-10 -top-10 w-40 h-40 rounded-full bg-white/5" />
-            <div className="absolute -right-10 -bottom-14 w-44 h-44 rounded-full bg-white/5" />
-            <div className="relative flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-white p-1 flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "var(--primary)" }}>
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
+        <div className="mb-8 text-center">
+          <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
+            Lux Sofa
+          </p>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-[26px] font-extrabold uppercase leading-tight tracking-[0.05em]">
+            Admin Portal
+          </h1>
+          <p className="mt-2 text-sm text-[#6F6960]">Sign in to manage your store</p>
+        </div>
+
+        <div className="border border-[#DCD5CB] bg-white p-6 md:p-8">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {error && (
+              <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                {error}
               </div>
-              <div className="text-left">
-                <h1 className="text-2xl md:text-3xl font-bold">Admin Portal</h1>
-                <p className="text-white/70 text-sm mt-1.5">
-                  Sign in to manage your store
-                </p>
+            )}
+
+            <div>
+              <label className="mb-2 block font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6960]">
+                Email Address
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={`h-12 w-full border border-[#DCD5CB] bg-white px-3 text-sm outline-none transition-colors focus:border-[#1F1C19] ${focusRing}`}
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6960]">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={`h-12 w-full border border-[#DCD5CB] bg-white px-3 pr-12 text-sm outline-none transition-colors focus:border-[#1F1C19] ${focusRing}`}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                />
+                <PasswordVisibilityButton
+                  visible={showPassword}
+                  onToggle={() => setShowPassword(!showPassword)}
+                />
               </div>
             </div>
-          </div>
 
-          <div className="p-6 md:p-8">
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {error && (
-                <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-200/60">
-                  {error}
-                </div>
-              )}
-
-              <div>
-                <label className="block text-sm font-medium text-neutral-600 mb-2">Email Address</label>
-                <div className="relative">
-                  <svg className="w-5 h-5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                  </svg>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-16 pl-12 pr-4 rounded-xl border border-neutral-300 bg-white text-base focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15 outline-none transition-colors"
-                    placeholder="enter your email"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-neutral-600 mb-2">Password</label>
-                <div className="relative">
-                  <svg className="w-5 h-5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full h-16 pl-12 pr-12 rounded-xl border border-neutral-300 bg-white text-base focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15 outline-none transition-colors"
-                    placeholder="Enter your password"
-                    required
-                  />
-                  <PasswordVisibilityButton
-                    visible={showPassword}
-                    onToggle={() => setShowPassword(!showPassword)}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" className="w-4 h-4 rounded border-neutral-300 text-[var(--primary)] focus:ring-[var(--primary)]/30" />
-                  <span className="text-neutral-600">Remember me</span>
-                </label>
-                <Link href="/superadmin/forgot-password" className="text-[var(--primary)] hover:underline underline-offset-4 transition-colors">Forgot password?</Link>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-14 rounded-xl text-sm uppercase tracking-[0.15em] font-semibold text-white disabled:opacity-60 flex items-center justify-center gap-2 transition-colors"
-                style={{ backgroundColor: "var(--primary)" }}
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" className="h-4 w-4 border-[#DCD5CB] accent-[var(--primary)]" />
+                <span className="text-[#6F6960]">Remember me</span>
+              </label>
+              <Link
+                href="/superadmin/forgot-password"
+                className={`text-[#6F6960] underline-offset-4 transition-colors hover:text-[#1F1C19] hover:underline ${focusRing}`}
               >
-                {loading ? "Signing in..." : "Sign In"}
-              </button>
-            </form>
-          </div>
+                Forgot password?
+              </Link>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className={`flex min-h-12 w-full items-center justify-center gap-2 bg-[#1F1C19] font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[var(--primary)] disabled:opacity-60 ${focusRing}`}
+            >
+              {loading ? "Signing in..." : "Sign In"}
+            </button>
+          </form>
         </div>
+
+        <p className="mt-6 text-center font-[family-name:var(--font-lux)] text-[10px] uppercase tracking-[0.18em] text-[#8A8278]">
+          © {new Date().getFullYear()} Lux Sofa
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

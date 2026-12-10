@@ -28,21 +28,17 @@ async function getJson<T>(path: string, fallback: T): Promise<T> {
 }
 
 export default async function Home() {
-  const [latest, featured, sofas, trending, categories] = await Promise.all([
+  const [latest, featured, flashSale, sofas, beds, wardrobes, categories] = await Promise.all([
     getJson<Product[]>("/api/products/latest?limit=10", []),
     getJson<Product[]>("/api/products/featured?limit=10", []),
+    getJson<Product[]>("/api/flash-sale?limit=10", []),
     getJson<Product[]>("/api/products?category=sofa&per_page=10&sort=created_at_desc", []),
-    getJson<Product[]>("/api/products?per_page=10&sort=top_selling", []),
+    getJson<Product[]>("/api/products?category=bed&per_page=10&sort=created_at_desc", []),
+    getJson<Product[]>("/api/products?category=wardrobe&per_page=10&sort=created_at_desc", []),
     fetch(`${getApiUrl()}/api/categories`, { next: { revalidate: 300 } })
       .then((r) => (r.ok ? r.json() : []))
       .catch(() => [] as HomeCategory[]),
   ]);
-
-  const featuredIds = new Set(featured.map((product) => product.id));
-  const justForYou = [...latest, ...sofas]
-    .filter((product, index, all) => all.findIndex((p) => p.id === product.id) === index)
-    .filter((product) => !featuredIds.has(product.id))
-    .slice(0, 10);
 
   const topLevelCategories = (categories as HomeCategory[]).filter(
     (category) => !category.parent_id
@@ -53,43 +49,62 @@ export default async function Home() {
       <HomeHero />
       <HomeCategories categories={topLevelCategories} />
 
-      <ProductCarousel
-        id="new-arrivals"
-        title="New Arrivals"
-        description="Fresh pieces for every room, added weekly."
-        products={latest}
-      />
+      {flashSale.length > 0 && (
+        <ProductCarousel
+          id="flash-sale"
+          title="Flash Sale"
+          description="Limited-time deals on selected furniture."
+          href="/flash-sale"
+          linkLabel="View All Deals"
+          products={flashSale}
+        />
+      )}
 
       <ProductCarousel
         id="featured-products"
         title="Featured Products"
         description="A considered edit of the pieces our customers come back for."
-        href="/shop"
-        linkLabel="View All Products"
-        variant="grid"
         tone="dim"
+        arrows
         products={featured}
+      />
+
+      <ProductCarousel
+        id="new-arrivals"
+        title="New Arrivals"
+        description="Fresh pieces for every room, added weekly."
+        arrows
+        products={latest}
       />
 
       <HomeAbout />
 
 
       <ProductCarousel
-        id="trending-products"
-        title="Trending Products"
-        description="Most loved by our customers this season."
-        href="/shop"
-        linkLabel="View All Products"
-        variant="grid"
-        tone="dim"
-        products={trending}
+        id="sofas"
+        title="Sofas"
+        description="Comfort-first sofas built for everyday living."
+        href="/category/sofa"
+        linkLabel="View All Sofas"
+        products={sofas}
       />
 
       <ProductCarousel
-        id="just-for-you"
-        title="Just For You"
-        description="Picked from what you have been browsing."
-        products={justForYou}
+        id="beds"
+        title="Beds"
+        description="Restful beds crafted from solid wood for every bedroom."
+        href="/category/bed"
+        linkLabel="View All Beds"
+        products={beds}
+      />
+
+      <ProductCarousel
+        id="wardrobes"
+        title="Wardrobes"
+        description="Smart storage wardrobes that keep every room organised."
+        href="/category/wardrobe"
+        linkLabel="View All Wardrobes"
+        products={wardrobes}
       />
 
       <HomeWhyUs />

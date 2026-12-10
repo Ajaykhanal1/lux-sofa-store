@@ -14,6 +14,13 @@ class PageController extends Controller
         return Page::orderBy('created_at', 'desc')->get();
     }
 
+    public function publicIndex()
+    {
+        return Page::where('status', 'published')
+            ->orderBy('title')
+            ->get(['title', 'slug']);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([

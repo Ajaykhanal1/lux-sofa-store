@@ -4,10 +4,11 @@ import { getApiUrl } from "@/lib/env";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { Button } from "@/components/ui/button";
 import { PasswordVisibilityButton } from "@/components/ui/password-visibility-button";
 
 const API_URL = getApiUrl();
+
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -130,245 +131,200 @@ export function ForgotPasswordForm() {
     }
   };
 
+  const heading =
+    stage === "done"
+      ? { title: "Password Updated", subtitle: "Your password has been reset" }
+      : stage === "otp"
+        ? { title: "Verify OTP", subtitle: "Enter the 6-digit code sent to your email" }
+        : stage === "password"
+          ? { title: "Reset Password", subtitle: "Enter your new password" }
+          : { title: "Forgot Password", subtitle: "Enter your email to receive an OTP" };
+
+  const inputClass =
+    "h-12 w-full border border-[#DCD5CB] bg-white px-3 text-sm text-[#1F1C19] outline-none transition-colors placeholder:text-[#A8A096] focus:border-[#1F1C19] disabled:bg-[#F7F5F1] disabled:text-[#8A8278]";
+  const btnClass = `flex min-h-12 w-full items-center justify-center gap-2 bg-[#1F1C19] font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[var(--primary)] disabled:opacity-60 ${focusRing}`;
+  const labelClass =
+    "mb-2 block font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6F6960]";
+
   return (
-    <>
-      <Container>
-        <div className="py-10 md:py-16 max-w-lg mx-auto">
-          <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-[var(--primary)] via-[var(--secondary)] to-[var(--primary)] text-white p-6 md:p-8 relative overflow-hidden">
-              <div className="absolute -left-10 -top-10 w-40 h-40 rounded-full bg-white/5" />
-              <div className="absolute -right-10 -bottom-14 w-44 h-44 rounded-full bg-white/5" />
-              <div className="relative flex items-center gap-4">
-                <div className="text-left">
-                  {stage === "done" ? (
-                    <>
-                      <h1 className="text-2xl md:text-3xl font-bold">Password Updated</h1>
-                      <p className="text-white/70 text-sm mt-1.5">
-                        Your password has been reset successfully
-                      </p>
-                    </>
-                  ) : stage === "otp" ? (
-                    <>
-                      <h1 className="text-2xl md:text-3xl font-bold">Verify OTP</h1>
-                      <p className="text-white/70 text-sm mt-1.5">
-                        Enter the 6-digit code sent to your email
-                      </p>
-                    </>
-                  ) : stage === "password" ? (
-                    <>
-                      <h1 className="text-2xl md:text-3xl font-bold">Reset Password</h1>
-                      <p className="text-white/70 text-sm mt-1.5">
-                        Enter your new password
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <h1 className="text-2xl md:text-3xl font-bold">Forgot Password</h1>
-                      <p className="text-white/70 text-sm mt-1.5">
-                        Enter your email to receive an OTP
-                      </p>
-                    </>
-                  )}
+    <Container>
+      <div className="mx-auto max-w-md py-12 md:py-16">
+        <div className="mb-8 text-center">
+          <p className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
+            Lux Sofa
+          </p>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-[26px] font-extrabold uppercase leading-tight tracking-[0.05em] text-[#1F1C19]">
+            {heading.title}
+          </h1>
+          <p className="mt-2 text-sm text-[#6F6960]">{heading.subtitle}</p>
+        </div>
+
+        <div className="border border-[#DCD5CB] bg-white p-6 md:p-8">
+          {stage === "done" ? (
+            <div className="text-center">
+              <div className="mb-6 border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+                Your password has been reset successfully. You can now sign in with your new password.
+              </div>
+              <Link href="/login" className={btnClass}>
+                Back to Login
+              </Link>
+            </div>
+          ) : stage === "otp" ? (
+            <form onSubmit={verifyOtp} className="space-y-6">
+              {error && (
+                <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className={labelClass}>Email Address</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  disabled
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>OTP Code</label>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" onPaste={handleOtpPaste}>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <input
+                      key={i}
+                      ref={(el) => { otpRefs.current[i] = el; }}
+                      type="text"
+                      inputMode="numeric"
+                      value={otp[i] || ""}
+                      onChange={(e) => setOtpDigit(i, e.target.value)}
+                      onKeyDown={(e) => handleOtpKey(i, e)}
+                      autoFocus={i === 0}
+                      maxLength={1}
+                      className={`h-12 w-full min-w-0 border border-[#DCD5CB] bg-white text-center text-xl font-semibold text-[#1F1C19] outline-none transition-colors focus:border-[#1F1C19] md:h-14 ${focusRing}`}
+                    />
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-[#8A8278]">
+                  The OTP expires in 10 minutes. Check your email or the backend logs.
+                </p>
+              </div>
+
+              <button type="submit" disabled={loading} className={btnClass}>
+                {loading ? "Verifying..." : "Verify OTP"}
+              </button>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setStage("email")}
+                  className={`text-sm text-[#6F6960] underline-offset-4 transition-colors hover:text-[#1F1C19] hover:underline ${focusRing}`}
+                >
+                  Change email
+                </button>
+              </div>
+            </form>
+          ) : stage === "password" ? (
+            <form onSubmit={resetPassword} className="space-y-6">
+              {error && (
+                <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className={labelClass}>New Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 8 characters"
+                    required
+                    minLength={8}
+                    className={`${inputClass} pr-12`}
+                  />
+                  <PasswordVisibilityButton
+                    visible={showPassword}
+                    onToggle={() => setShowPassword(!showPassword)}
+                  />
                 </div>
               </div>
-            </div>
 
-            <div className="p-6 md:p-8">
-              {stage === "done" ? (
-                <div className="text-center">
-                  <div className="p-4 bg-green-50 text-green-700 text-sm rounded-xl border border-green-200/60 mb-6">
-                    Your password has been reset successfully. You can now sign in with your new password.
-                  </div>
-                  <Link href="/login">
-                    <Button variant="primary" size="lg" className="w-full !bg-[var(--primary)] hover:!bg-[var(--primary-dark)] rounded-xl h-14 !text-sm uppercase tracking-[0.15em] font-semibold">
-                      Back to Login
-                    </Button>
-                  </Link>
+              <div>
+                <label className={labelClass}>Confirm New Password</label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter your new password"
+                    required
+                    minLength={8}
+                    className={`${inputClass} pr-12`}
+                  />
+                  <PasswordVisibilityButton
+                    visible={showConfirmPassword}
+                    onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
+                  />
                 </div>
-              ) : stage === "otp" ? (
-                <form onSubmit={verifyOtp} className="space-y-4">
-                  {error && (
-                    <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-200/60">
-                      {error}
-                    </div>
-                  )}
+              </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-600 mb-2">Email Address</label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      disabled
-                      className="w-full h-16 px-4 rounded-xl border border-neutral-300 bg-neutral-50 text-base text-neutral-500 outline-none"
-                    />
-                  </div>
+              <button type="submit" disabled={loading} className={btnClass}>
+                {loading ? "Resetting..." : "Reset Password"}
+              </button>
 
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-600 mb-2">OTP Code</label>
-                    <div className="grid grid-cols-6 gap-1" onPaste={handleOtpPaste}>
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <input
-                          key={i}
-                          ref={(el) => { otpRefs.current[i] = el; }}
-                          type="text"
-                          inputMode="numeric"
-                          value={otp[i] || ""}
-                          onChange={(e) => setOtpDigit(i, e.target.value)}
-                          onKeyDown={(e) => handleOtpKey(i, e)}
-                          autoFocus={i === 0}
-                          maxLength={1}
-                          className="h-12 w-full min-w-0 rounded-xl border border-neutral-300 bg-white text-center text-xl text-[var(--primary)] font-semibold focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15 outline-none transition-colors xs:h-14 md:h-16 md:text-2xl"
-                        />
-                      ))}
-                    </div>
-                    <p className="text-xs text-neutral-500 mt-2">
-                      The OTP expires in 10 minutes. Check your email or the backend logs.
-                    </p>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="w-full !bg-[var(--primary)] hover:!bg-[var(--primary-dark)] rounded-xl h-14 !text-sm uppercase tracking-[0.15em] font-semibold"
-                    disabled={loading}
-                  >
-                    {loading ? "Verifying..." : "Verify OTP"}
-                  </Button>
-
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={() => setStage("email")}
-                      className="text-sm text-neutral-500 underline underline-offset-4 hover:text-neutral-700 transition-colors"
-                    >
-                      Change email
-                    </button>
-                  </div>
-                </form>
-              ) : stage === "password" ? (
-                <form onSubmit={resetPassword} className="space-y-4">
-                  {error && (
-                    <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-200/60">
-                      {error}
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-600 mb-2">New Password</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="At least 8 characters"
-                        required
-                        minLength={8}
-                        className="w-full h-16 pl-12 pr-12 rounded-xl border border-neutral-300 bg-white text-base focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15 outline-none transition-colors"
-                      />
-                      <svg className="w-5 h-5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                      </svg>
-                      <PasswordVisibilityButton
-                        visible={showPassword}
-                        onToggle={() => setShowPassword(!showPassword)}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-600 mb-2">Confirm New Password</label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Re-enter your new password"
-                        required
-                        minLength={8}
-                        className="w-full h-16 pl-4 pr-12 rounded-xl border border-neutral-300 bg-white text-base focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15 outline-none transition-colors"
-                      />
-                      <PasswordVisibilityButton
-                        visible={showConfirmPassword}
-                        onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="w-full !bg-[var(--primary)] hover:!bg-[var(--primary-dark)] rounded-xl h-14 !text-sm uppercase tracking-[0.15em] font-semibold"
-                    disabled={loading}
-                  >
-                    {loading ? "Resetting..." : "Reset Password"}
-                  </Button>
-
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={() => setStage("otp")}
-                      className="text-sm text-neutral-500 underline underline-offset-4 hover:text-neutral-700 transition-colors"
-                    >
-                      Back to OTP
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <form onSubmit={sendOtp} className="space-y-4">
-                  {error && (
-                    <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-200/60">
-                      {error}
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-sm font-medium text-neutral-600 mb-2">Email Address</label>
-                    <div className="relative">
-                      <svg className="w-5 h-5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                      </svg>
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        required
-                        className="w-full h-16 pl-12 pr-4 rounded-xl border border-neutral-300 bg-white text-base focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15 outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="w-full !bg-[var(--primary)] hover:!bg-[var(--primary-dark)] rounded-xl h-14 !text-sm uppercase tracking-[0.15em] font-semibold"
-                    disabled={loading}
-                  >
-                    {loading ? "Sending..." : "Send OTP"}
-                  </Button>
-
-                  <div className="mt-1 pt-2 border-t border-neutral-100 text-center">
-                    <p className="text-sm text-neutral-500">
-                      Remember your password?{" "}
-                      <Link
-                        href="/login"
-                        className="text-[var(--primary)] font-medium hover:underline underline-offset-4 transition-colors"
-                      >
-                        Sign in
-                      </Link>
-                    </p>
-                  </div>
-                </form>
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setStage("otp")}
+                  className={`text-sm text-[#6F6960] underline-offset-4 transition-colors hover:text-[#1F1C19] hover:underline ${focusRing}`}
+                >
+                  Back to OTP
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={sendOtp} className="space-y-6">
+              {error && (
+                <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                  {error}
+                </div>
               )}
-            </div>
-          </div>
+
+              <div>
+                <label className={labelClass}>Email Address</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  className={inputClass}
+                />
+              </div>
+
+              <button type="submit" disabled={loading} className={btnClass}>
+                {loading ? "Sending..." : "Send OTP"}
+              </button>
+
+              <div className="border-t border-[#E8E2D9] pt-2 text-center">
+                <p className="text-sm text-[#6F6960]">
+                  Remember your password?{" "}
+                  <Link
+                    href="/login"
+                    className={`font-medium text-[var(--primary)] underline-offset-4 hover:underline ${focusRing}`}
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              </div>
+            </form>
+          )}
         </div>
-      </Container>
-    </>
+      </div>
+    </Container>
   );
 }

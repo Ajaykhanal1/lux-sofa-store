@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CartDrawer } from "./cart-drawer";
@@ -30,7 +30,7 @@ interface CategoryData {
 
 const COMPANY_LINKS = [
   { label: "About Us", href: "/about" },
-  { label: "Meet the Team", href: "/about" },
+  { label: "About", href: "/about" },
   { label: "Our Journal", href: "/blog" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -38,7 +38,6 @@ const COMPANY_LINKS = [
 export function Navbar({ initialCategories = [] }: { initialCategories?: CategoryData[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [openMobileSection, setOpenMobileSection] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -53,11 +52,11 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen || departmentsOpen ? "hidden" : "";
+    document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [menuOpen, departmentsOpen]);
+  }, [menuOpen]);
 
   useEffect(() => {
     const q = searchQuery.trim();
@@ -102,16 +101,13 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
   }, [searchOpen]);
 
   useEffect(() => {
-    if (!menuOpen && !departmentsOpen) return;
+    if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        setDepartmentsOpen(false);
-      }
+      if (e.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen, departmentsOpen]);
+  }, [menuOpen]);
 
   const closeSearch = () => {
     setSearchOpen(false);
@@ -141,6 +137,34 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
     ).values()
   );
 
+  const pathname = usePathname();
+  const isActive = (url: string) => (url === "/" ? pathname === "/" : pathname.startsWith(url));
+
+  const navStrip = (
+    <nav aria-label="Main navigation" className="border-t border-neutral-400 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-[var(--page-max)] items-center gap-5 px-[var(--page-gutter)] py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-5 overflow-x-auto scrollbar-hide">
+          {departmentLinks.map((item) => (
+            <Link
+              key={item.url}
+              href={item.url}
+              aria-current={isActive(item.url) ? "page" : undefined}
+              className={`whitespace-nowrap text-[15px] font-medium transition-colors ${
+                isActive(item.url) ? "text-[var(--primary)]" : "text-black hover:text-[var(--primary)]"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+        <div className="flex shrink-0 items-center gap-3 border-l border-neutral-200 pl-5 text-[15px] font-medium">
+          <span className="text-[var(--primary)]">Call us</span>
+          <a href="tel:+9779851095923" className="whitespace-nowrap text-black hover:text-[var(--primary)]">9851095923</a>
+        </div>
+      </div>
+    </nav>
+  );
+
   const sofa = initialCategories.find((c) => c.slug === "sofa");
   const furniture = initialCategories.filter((c) => c.slug !== "sofa");
 
@@ -167,7 +191,7 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
       <label htmlFor="site-search" className="sr-only">
         Search products
       </label>
-      <div className="flex h-11 items-center rounded-full border border-neutral-400 bg-transparent pr-1.5 transition-colors focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary)]/15">
+      <div className="flex h-10 items-center rounded-full border border-neutral-400 bg-white pr-1 transition-colors focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary)]/15">
         <input
           ref={desktopSearchInputRef}
           id="site-search"
@@ -176,11 +200,12 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search products, categories and brands"
           aria-label="Search products"
-          className="h-11 min-w-0 flex-1 rounded-full bg-transparent px-5 text-sm text-black placeholder:text-neutral-400 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent px-5 text-sm text-black placeholder:text-neutral-400 focus:outline-none"
         />
         <button
           type="submit"
-          className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--primary)] pl-4 pr-5 text-[12px] font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-[var(--primary-dark)]"
+          aria-label="Search"
+          className="flex h-8 shrink-0 items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-[12px] font-medium text-white transition-colors hover:bg-[var(--primary-dark)]"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -229,22 +254,24 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
   return (
     <>
       {/* ===== Desktop header: Lux Sofa layout ===== */}
-      <header className="sticky top-0 z-50 hidden border-b border-neutral-200 bg-white/95 backdrop-blur lg:block">
-        <div className="mx-auto flex h-[68px] max-w-[1300px] items-center gap-8 px-5">
+      <header className="sticky top-0 z-50 hidden border-b border-neutral-400 bg-white/95 backdrop-blur lg:block">
+        <div className="mx-auto grid h-[60px] max-w-[var(--page-max)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-8 px-[var(--page-gutter)]">
           <Link href="/" aria-label="Lux Sofa home" className="shrink-0">
             <Image
               src="/lux-sofa-brand.avif"
               alt="Lux Sofa"
-              width={109}
-              height={48}
+              width={100}
+              height={44}
               priority
-              className="h-[48px] w-auto"
+              className="h-11 w-auto"
             />
           </Link>
 
-          <div className="relative min-w-0 max-w-[820px] flex-1">{searchField}</div>
+          <div className="relative flex min-w-0 justify-center">
+            <div className="w-full max-w-[820px]">{searchField}</div>
+          </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-7">
+          <div className="flex shrink-0 items-center gap-7">
             <Link href={accountHref} aria-label="Account" className="text-black transition-opacity hover:opacity-70">
               <svg className="h-[21px] w-[21px]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -274,26 +301,10 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
                 </span>
               ) : null}
             </button>
-
-            <button
-              type="button"
-              onClick={() => setDepartmentsOpen((v) => !v)}
-              aria-label="Toggle departments"
-              aria-expanded={departmentsOpen}
-              aria-controls="departments-nav"
-              className="text-black transition-opacity hover:opacity-70"
-            >
-              <span className="relative inline-flex h-6 w-6 items-center justify-center" aria-hidden="true">
-                <span
-                  className={`absolute left-0 h-[1.8px] w-6 rounded-full bg-current transition-[transform,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${departmentsOpen ? "top-3 rotate-45" : "top-2 rotate-0"}`}
-                />
-                <span
-                  className={`absolute left-0 h-[1.8px] w-6 rounded-full bg-current transition-[transform,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${departmentsOpen ? "top-3 -rotate-45" : "top-3.5 rotate-0"}`}
-                />
-              </span>
-            </button>
           </div>
         </div>
+
+        {navStrip}
       </header>
 
       <header className="lg:hidden">        {/* ===== Tier 3: mobile bar ===== */}
@@ -490,48 +501,6 @@ export function Navbar({ initialCategories = [] }: { initialCategories?: Categor
             ) : null}
           </div>
         </div>
-      ) : null}
-
-      {/* ===== Departments drawer (Lux Sofa secondary menu) ===== */}
-      {departmentsOpen ? (
-        <>
-          <div
-            className="ui-fade-in fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
-            onClick={() => setDepartmentsOpen(false)}
-          />
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label="Departments"
-            className="ui-slide-in-right fixed right-0 top-0 bottom-0 z-50 flex w-full max-w-md flex-col bg-[#29251f] text-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-              <p className="home-eyebrow text-white/60">Departments</p>
-              <button
-                onClick={() => setDepartmentsOpen(false)}
-                aria-label="Close departments"
-                className="flex h-11 w-11 items-center justify-center text-white hover:opacity-60"
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <nav id="departments-nav" aria-label="Departments" className="flex-1 overflow-y-auto px-6 py-2">
-              {departmentLinks.map((item) => (
-                <Link
-                  key={item.url}
-                  href={item.url}
-                  onClick={() => setDepartmentsOpen(false)}
-                  className="block border-b border-white/10 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:text-white/60"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </aside>
-        </>
       ) : null}
 
       <CartDrawer />

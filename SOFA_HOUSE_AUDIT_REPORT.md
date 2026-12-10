@@ -11,9 +11,9 @@
 | TypeScript | PASSED | `npx tsc --noEmit` in `frontend/` passes with no errors after final type fixes. |
 | ESLint | PASSED | `npx eslint src -f json` in `frontend/` reports **0 errors**. 37 non-blocking warnings remain (mostly `react-hooks/exhaustive-deps`, unused variables, and image alt text). Full-repo `.eslint` JSON scratch files were removed. |
 | Production build | PASSED | `npm run build` succeeds with Next.js 15.5.15 using ignored `frontend/.env.local`; 131 static pages generated, middleware compiled. |
-| Backend feature/regression tests | PASSED | `php artisan test --no-ansi` against MySQL `sofa_house_test`: **15 passed, 72 assertions**. Includes the 7 new `SecurityAccessControlTest` cases. |
+| Backend feature/regression tests | PASSED | `php artisan test --no-ansi` against MySQL `lux_sofa_test`: **15 passed, 72 assertions**. Includes the 7 new `SecurityAccessControlTest` cases. |
 | PHP syntax | PASSED | `php -l` on all 36 changed/new backend PHP files: 0 failures. |
-| Migrations | PASSED | Fixed the broken flash-sale foreign-key rename migration; `php artisan migrate:fresh --force --no-interaction` succeeds on `sofa_house_test`. Added index and orphan-cleanup migrations were applied to the dev DB. |
+| Migrations | PASSED | Fixed the broken flash-sale foreign-key rename migration; `php artisan migrate:fresh --force --no-interaction` succeeds on `lux_sofa_test`. Added index and orphan-cleanup migrations were applied to the dev DB. |
 | Database integrity | NEEDS ATTENTION | No duplicate slugs/SKUs/order numbers, no orphan rows, no negative stock/totals. Existing data issues remain: **70 orders without `order_items`** and **6 active products with `price <= 0`**. Data was not modified. |
 | Index/query verification | PASSED | New indexes present on products, orders, reviews, posts, etc. `EXPLAIN` confirms `orders_status_created_at_index` and `reviews_product_status_created_at_index` are used. Verified orphan tables `menus`, `product_variants`, `category_product` and `reviews.country_id` were dropped only after confirming they were unused. |
 | Access control / IDOR | PASSED | Fixed public invoice IDOR, anonymous product `status` override, inactive/draft product ordering, staff flash-sale overwrite, and role mass assignment. Covered by feature tests. |
@@ -64,8 +64,8 @@ npx eslint src -f json
 npm run build
 npm audit --omit=dev
 
-# backend (DB overridden to sofa_house_test because pdo_sqlite is unavailable locally)
-DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3309 DB_DATABASE=sofa_house_test \
+# backend (DB overridden to lux_sofa_test because pdo_sqlite is unavailable locally)
+DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3309 DB_DATABASE=lux_sofa_test \
 DB_USERNAME=root php artisan test --no-ansi
 php -l <all changed/new backend PHP files>
 composer audit --no-interaction

@@ -59,6 +59,7 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{id}/attributes', [CategoryController::class, 'attributes']);
 
 Route::get('/attributes', [AttributeController::class, 'index']);
+Route::get('/pages', [PageController::class, 'publicIndex']);
 Route::get('/pages/{slug}', [PageController::class, 'showPublicBySlug']);
 
 // Public Blog

@@ -13,7 +13,7 @@ const SLIDES = [
     image: media("hero-1"),
     alt: "Modern sofa collection at Lux Sofa",
     href: "/category/sofa",
-    title: "Sofas made for everyday life",
+    title: ["Sofa made for", "everyday life"],
     subtitle: "Handcrafted comfort, designed to last.",
     cta: "Explore sofas",
   },
@@ -21,7 +21,7 @@ const SLIDES = [
     image: media("hero-2"),
     alt: "Handcrafted bedroom furniture at Lux Sofa",
     href: "/category/bed",
-    title: "A bedroom you'll love coming home to",
+    title: ["A bedroom made", "for coming home"],
     subtitle: "Solid wood pieces with a softer side.",
     cta: "Shop bedrooms",
   },
@@ -29,7 +29,7 @@ const SLIDES = [
     image: media("hero-3"),
     alt: "Dining and living room furniture at Lux Sofa",
     href: "/shop",
-    title: "Dining and living, beautifully connected",
+    title: ["Dining and living", "in harmony"],
     subtitle: "Furniture that brings every room together.",
     cta: "Shop the collection",
   },
@@ -121,13 +121,13 @@ export function HomeHero() {
                         sizes="(max-width: 768px) 100vw, 1400px"
                         className="object-cover"
                       />
-                      <span className="absolute inset-0 -translate-y-8 bg-gradient-to-r from-black/60 via-black/25 to-transparent" aria-hidden />
+                      <span className="absolute inset-0 -translate-y-4 bg-gradient-to-r from-black/60 via-black/25 to-transparent" aria-hidden />
                       <span className="absolute bottom-6 left-4 right-4 text-white md:bottom-14 md:left-12 md:right-auto md:max-w-[520px]">
                         <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">
                           Lux Sofa
                         </span>
                         <span className="mt-3 block font-[family-name:var(--font-display)] text-[22px] font-extrabold uppercase leading-tight tracking-[0.04em] xs:text-[26px] md:text-[42px]">
-                          {slide.title}
+                          {slide.title.map((line) => <span key={line} className="block whitespace-nowrap">{line}</span>)}
                         </span>
                         <span className="mt-3 block text-[14px] leading-6 text-white/85 md:text-[16px]">
                           {slide.subtitle}
